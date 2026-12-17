@@ -4,20 +4,58 @@ import java.util.List;
 import java.util.Optional;
 
 import fr.univ.orleans.saulas.flightmanager.model.Fiche;
+import fr.univ.orleans.saulas.flightmanager.model.Utilisateur;
 
 /**
- * Service pour les fiches
+ * Interface du service métier pour la gestion des fiches de l'encyclopédie.
  */
-public interface FicheServiceInterface 
-{
+public interface FicheServiceInterface {
+
     /**
      * @param id l'identifiant de l'utilisateur
-     * @return Toutes les fiches appartenant à l'utilisateur
+     * @return Toutes les fiches appartenant à l'utilisateur si celui-ci existe
      */
-    public Optional<List<Fiche>> getFichesUtilisateur(Long id);
+    Optional<List<Fiche>> getFichesUtilisateur(Long id);
 
     /**
      * @return la liste de toutes les fiches publiques
      */
-    public List<Fiche> getFichesPubliques();
+    List<Fiche> getFichesPubliques();
+
+    /**
+     * @param id l'identifiant de la fiche
+     * @return la fiche correspondante si elle existe
+     */
+    Optional<Fiche> getFicheById(Long id);
+
+    /**
+     * Crée et persiste une nouvelle fiche.
+     *
+     * @param fiche  la fiche à enregistrer
+     * @param auteur l'auteur associé (optionnel)
+     * @return la fiche créée
+     */
+    Fiche createFiche(Fiche fiche, Utilisateur auteur);
+
+    /**
+     * Met à jour les informations d'une fiche existante.
+     *
+     * @param id                  l'identifiant de la fiche à modifier
+     * @param nouveauTitre        le nouveau titre
+     * @param nouvelleDescription la nouvelle description
+     * @param nouveauLogoUrl      la nouvelle URL de logo
+     * @param nouveauCheminPDF    le nouveau chemin du PDF
+     * @param publique            la nouvelle visibilité
+     * @return la fiche mise à jour si trouvée
+     */
+    Optional<Fiche> updateFiche(Long id, String nouveauTitre, String nouvelleDescription, String nouveauLogoUrl,
+            String nouveauCheminPDF, Boolean publique);
+
+    /**
+     * Supprime une fiche par son identifiant.
+     *
+     * @param id l'identifiant de la fiche à supprimer
+     * @return true si la fiche existait et a été supprimée, false sinon
+     */
+    boolean deleteFiche(Long id);
 }

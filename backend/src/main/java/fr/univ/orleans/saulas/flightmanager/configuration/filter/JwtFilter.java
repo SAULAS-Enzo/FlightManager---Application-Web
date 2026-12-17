@@ -7,6 +7,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import fr.univ.orleans.saulas.flightmanager.configuration.security.JwtUtils;
@@ -17,46 +18,43 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
-@Component 
-@RequiredArgsConstructor 
-public class JwtFilter extends OncePerRequestFilter
-{
+@Component
+@RequiredArgsConstructor
+public class JwtFilter extends OncePerRequestFilter {
+
     private final UtilisateurService utilisateurService;
     private final JwtUtils jwtUtils;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
-            throws ServletException, IOException 
-    {
-        final String autHeader = request.getHeader("Authorization");
+            throws ServletException, IOException {
+        final String authHeader = request.getHeader("Authorization");
 
-        String nomUtilisateur = null;
-        String jwt = null;
-
-        if (autHeader != null && autHeader.startsWith("Bearer ")) {
-            jwt = autHeader.substring(7);
-            try {
-                nomUtilisateur = jwtUtils.extraireNomUtilisateur(jwt);
-            } catch (Exception e) {
-                logger.warn("Token JWT invalide ou expiré : " + e.getMessage());
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String jwt = authHeader.substring(7).trim();
+            if (StringUtils.hasText(jwt)) {
+                try {
+                    String nomUtilisateur = jwtUtils.extraireNomUtilisateur(jwt);
+                    if (StringUtils.hasText(nomUtilisateur)
+                            && SecurityContextHolder.getContext().getAuthentication() == null) {
+                        UserDetails userDetails = utilisateurService.loadUserByUsername(nomUtilisateur);
+                        if (jwtUtils.validerToken(jwt, userDetails)) {
+                            UsernamePasswordAuthenticationToken authenticationToken =
+                                    new UsernamePasswordAuthenticationToken(
+                                            userDetails,
+                                            null,
+                                            userDetails.getAuthorities());
+                            authenticationToken.setDetails(
+                                    new WebAuthenticationDetailsSource().buildDetails(request));
+                            SecurityContextHolder.getContext().setAuthentication(authenticationToken);
+                        }
+                    }
+                } catch (Exception e) {
+                    logger.warn("Token JWT invalide, expiré ou utilisateur introuvable : " + e.getMessage());
+                }
             }
         }
 
-        if (nomUtilisateur != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = utilisateurService.loadUserByUsername(nomUtilisateur);
-
-            if (jwtUtils.validerToken(jwt, userDetails)) {
-                UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
-                    userDetails, 
-                    null, 
-                    userDetails.getAuthorities()
-                );
-                authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                SecurityContextHolder.getContext().setAuthentication(authenticationToken);
-            }
-        }
-
-        filterChain.doFilter(request, response); // Passer au filtre suivant
+        filterChain.doFilter(request, response);
     }
-    
 }
