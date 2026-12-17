@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.service.impl;
+package fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl;
 
 import java.util.Optional;
 
@@ -9,8 +9,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import fr.univ.orleans.saulas.flightmanager.dao.UtilisateurDao;
-import fr.univ.orleans.saulas.flightmanager.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 
 @Service
 @Transactional(readOnly = true)

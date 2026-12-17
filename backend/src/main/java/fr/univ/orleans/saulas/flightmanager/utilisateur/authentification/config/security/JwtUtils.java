@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.configuration.security;
+package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;

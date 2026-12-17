@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.controller;
+package fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.controller;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univ.orleans.saulas.flightmanager.model.Fiche;
-import fr.univ.orleans.saulas.flightmanager.model.Utilisateur;
-import fr.univ.orleans.saulas.flightmanager.service.FicheServiceInterface;
-import fr.univ.orleans.saulas.flightmanager.service.impl.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheServiceInterface;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 
 @RestController
 @RequestMapping("/encyclopedie")

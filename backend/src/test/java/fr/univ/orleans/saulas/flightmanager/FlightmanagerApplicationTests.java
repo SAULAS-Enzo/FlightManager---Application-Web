@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import fr.univ.orleans.saulas.flightmanager.configuration.security.JwtUtils;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
 
 @SpringBootTest
 @AutoConfigureMockMvc

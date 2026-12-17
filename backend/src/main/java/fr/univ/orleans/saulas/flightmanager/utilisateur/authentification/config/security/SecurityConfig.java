@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.configuration.security;
+package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
@@ -27,8 +27,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import fr.univ.orleans.saulas.flightmanager.configuration.filter.JwtFilter;
-import fr.univ.orleans.saulas.flightmanager.service.impl.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.filter.JwtFilter;
 
 @Configuration
 @EnableWebSecurity

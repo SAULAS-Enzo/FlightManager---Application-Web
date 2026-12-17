@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.configuration.filter;
+package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.filter;
 
 import java.io.IOException;
 
@@ -10,20 +10,23 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import fr.univ.orleans.saulas.flightmanager.configuration.security.JwtUtils;
-import fr.univ.orleans.saulas.flightmanager.service.impl.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 
 @Component
-@RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
 
     private final UtilisateurService utilisateurService;
     private final JwtUtils jwtUtils;
+
+    public JwtFilter(UtilisateurService utilisateurService, JwtUtils jwtUtils) {
+        this.utilisateurService = utilisateurService;
+        this.jwtUtils = jwtUtils;
+    }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)

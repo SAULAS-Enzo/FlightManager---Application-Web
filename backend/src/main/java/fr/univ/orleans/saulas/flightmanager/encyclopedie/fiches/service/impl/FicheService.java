@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.service.impl;
+package fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -8,11 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
-import fr.univ.orleans.saulas.flightmanager.dao.FicheDao;
-import fr.univ.orleans.saulas.flightmanager.dao.UtilisateurDao;
-import fr.univ.orleans.saulas.flightmanager.model.Fiche;
-import fr.univ.orleans.saulas.flightmanager.model.Utilisateur;
-import fr.univ.orleans.saulas.flightmanager.service.FicheServiceInterface;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.dao.FicheDao;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheServiceInterface;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 
 @Service
 @Transactional(readOnly = true)

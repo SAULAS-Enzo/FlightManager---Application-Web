@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.controller;
+package fr.univ.orleans.saulas.flightmanager.exceptions;
 
 import java.util.Map;
 

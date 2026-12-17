@@ -1,9 +1,10 @@
-package fr.univ.orleans.saulas.flightmanager.controller;
+package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.controller;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -19,17 +20,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import fr.univ.orleans.saulas.flightmanager.configuration.security.JwtUtils;
-import fr.univ.orleans.saulas.flightmanager.model.Utilisateur;
-import fr.univ.orleans.saulas.flightmanager.service.impl.UtilisateurService;
-import lombok.extern.slf4j.Slf4j;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import org.slf4j.Logger;
 
 @RestController
-@Slf4j
 public class RegistrationController {
 
     private static final Pattern EMAIL_PATTERN =
             Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
+    private static final Logger LOG = LoggerFactory.getLogger(RegistrationController.class);
 
     private final UtilisateurService utilisateurService;
     private final PasswordEncoder passwordEncoder;
@@ -55,7 +57,8 @@ public class RegistrationController {
         return authentifier(request.nomUtilisateur(), request.motDePasse());
     }
 
-    @PostMapping(value = "/req/connexion", produces = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping(value = "/req/connexion", consumes = "!application/json",
+            produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> connecterParFormulaire(
             @RequestParam(required = false) String nomUtilisateur,
             @RequestParam(required = false) String motDePasse) {
@@ -82,7 +85,7 @@ public class RegistrationController {
             result.put("message", "Connexion réussie.");
             return ResponseEntity.ok(result);
         } catch (AuthenticationException exception) {
-            log.debug("Échec d'authentification pour '{}': {}", usernameClean, exception.getMessage());
+            LOG.info("Échec d'authentification pour '{}': {}", usernameClean, exception.getMessage());
             return erreurConnexion();
         }
     }
