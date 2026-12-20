@@ -30,15 +30,31 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.filter.JwtFilter;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 
+/**
+ * Configuration principale de Spring Security : encodage des mots de passe, politique CORS,
+ * authentification stateless par jeton JWT et règles d'autorisation des endpoints HTTP.
+ */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
+    /**
+     * Fournit l'encodeur de mots de passe basé sur l'algorithme BCrypt.
+     *
+     * @return une instance de {@link BCryptPasswordEncoder}
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Configure le fournisseur d'authentification appuyé sur le service utilisateur et BCrypt.
+     *
+     * @param service         le service de chargement des utilisateurs
+     * @param passwordEncoder l'encodeur de mots de passe utilisé pour la vérification
+     * @return le {@link AuthenticationProvider} configuré
+     */
     @Bean
     public AuthenticationProvider authenticationProvider(UtilisateurService service, PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -47,11 +63,24 @@ public class SecurityConfig {
         return provider;
     }
 
+    /**
+     * Expose le gestionnaire d'authentification Spring Security en tant que bean injectable.
+     *
+     * @param configuration la configuration d'authentification Spring
+     * @return le {@link AuthenticationManager} de l'application
+     * @throws Exception si le gestionnaire d'authentification ne peut pas être initialisé
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
+    /**
+     * Configure la politique CORS autorisant les origines du Front-End à appeler l'API REST.
+     *
+     * @param allowedOrigins la liste des origines autorisées séparées par des virgules
+     * @return la source de configuration CORS {@link CorsConfigurationSource}
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000}") String allowedOrigins) {
@@ -71,6 +100,16 @@ public class SecurityConfig {
         return source;
     }
 
+    /**
+     * Définit la chaîne de filtres de sécurité HTTP (stateless, gestion JSON des erreurs 401/403,
+     * routes publiques et insertion du filtre {@link JwtFilter}).
+     *
+     * @param httpSecurity           le constructeur de sécurité HTTP Spring
+     * @param authenticationProvider le fournisseur d'authentification DAO
+     * @param jwtFilter              le filtre de validation des jetons JWT
+     * @return la chaîne de filtres {@link SecurityFilterChain} construite
+     * @throws Exception en cas d'erreur lors de la configuration de la sécurité HTTP
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity httpSecurity,

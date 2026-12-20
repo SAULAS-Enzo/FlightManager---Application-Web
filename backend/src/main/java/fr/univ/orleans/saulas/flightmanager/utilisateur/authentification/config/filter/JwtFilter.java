@@ -17,17 +17,37 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Filtre HTTP Spring Security interceptant chaque requête entrante pour extraire,
+ * valider le jeton JWT {@code Bearer} et alimenter le {@link SecurityContextHolder}.
+ */
 @Component
 public class JwtFilter extends OncePerRequestFilter {
 
     private final UtilisateurService utilisateurService;
     private final JwtUtils jwtUtils;
 
+    /**
+     * Construit le filtre d'authentification JWT.
+     *
+     * @param utilisateurService le service permettant de charger les détails de l'utilisateur
+     * @param jwtUtils           le composant utilitaire de lecture et de validation des jetons JWT
+     */
     public JwtFilter(UtilisateurService utilisateurService, JwtUtils jwtUtils) {
         this.utilisateurService = utilisateurService;
         this.jwtUtils = jwtUtils;
     }
 
+    /**
+     * Vérifie la présence d'un en-tête {@code Authorization: Bearer <token>} valide et authentifie
+     * l'utilisateur correspondant dans le contexte de sécurité Spring pour la durée de la requête.
+     *
+     * @param request     la requête HTTP entrante
+     * @param response    la réponse HTTP sortante
+     * @param filterChain la chaîne de filtres de sécurité à poursuivre
+     * @throws ServletException en cas d'erreur de traitement du filtre servlet
+     * @throws IOException      en cas d'erreur d'entrée/sortie lors du filtrage
+     */
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {

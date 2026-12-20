@@ -26,6 +26,10 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service
 
 import org.slf4j.Logger;
 
+/**
+ * Contrôleur REST gérant l'inscription, l'authentification (émission de jetons JWT)
+ * et la consultation du profil de l'utilisateur connecté.
+ */
 @RestController
 public class RegistrationController {
 
@@ -39,6 +43,14 @@ public class RegistrationController {
     private final AuthenticationManager authenticationManager;
     private final JwtUtils jwtUtils;
 
+    /**
+     * Construit le contrôleur d'authentification et d'inscription avec ses dépendances.
+     *
+     * @param utilisateurService    le service métier de gestion des utilisateurs
+     * @param passwordEncoder       l'encodeur de mots de passe BCrypt
+     * @param authenticationManager le gestionnaire d'authentification Spring Security
+     * @param jwtUtils              le composant de génération de jetons JWT
+     */
     public RegistrationController(UtilisateurService utilisateurService,
                                   PasswordEncoder passwordEncoder,
                                   AuthenticationManager authenticationManager,
@@ -49,6 +61,12 @@ public class RegistrationController {
         this.jwtUtils = jwtUtils;
     }
 
+    /**
+     * Authentifie un utilisateur à partir d'une charge utile JSON et retourne un jeton JWT.
+     *
+     * @param request les identifiants de connexion transmis en JSON
+     * @return une réponse HTTP 200 contenant le jeton JWT, ou 401 si les identifiants sont invalides
+     */
     @PostMapping(value = "/req/connexion", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> connecter(@RequestBody(required = false) LoginRequest request) {
@@ -58,6 +76,13 @@ public class RegistrationController {
         return authentifier(request.nomUtilisateur(), request.motDePasse());
     }
 
+    /**
+     * Authentifie un utilisateur à partir de paramètres de formulaire ou de requête HTTP.
+     *
+     * @param nomUtilisateur le nom d'utilisateur saisi
+     * @param motDePasse     le mot de passe en clair saisi
+     * @return une réponse HTTP 200 contenant le jeton JWT, ou 401 si les identifiants sont invalides
+     */
     @PostMapping(value = "/req/connexion", consumes = "!application/json",
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> connecterParFormulaire(
@@ -66,6 +91,13 @@ public class RegistrationController {
         return authentifier(nomUtilisateur, motDePasse);
     }
 
+    /**
+     * Vérifie les identifiants auprès de l'{@link AuthenticationManager} et génère la réponse contenant le JWT.
+     *
+     * @param nomUtilisateur le nom d'utilisateur à authentifier
+     * @param motDePasse     le mot de passe associé
+     * @return une réponse HTTP 200 en cas de succès, ou 401 en cas d'échec
+     */
     private ResponseEntity<?> authentifier(String nomUtilisateur, String motDePasse) {
         if (!StringUtils.hasText(nomUtilisateur) || !StringUtils.hasText(motDePasse)) {
             return erreurConnexion();
@@ -91,11 +123,22 @@ public class RegistrationController {
         }
     }
 
+    /**
+     * Construit la réponse standardisée d'échec d'authentification (HTTP 401).
+     *
+     * @return une réponse HTTP 401 contenant un message d'erreur générique
+     */
     private ResponseEntity<Map<String, String>> erreurConnexion() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                 Map.of("message", "Nom d'utilisateur ou mot de passe invalide."));
     }
 
+    /**
+     * Inscrit un nouvel utilisateur après validation des champs, du format d'e-mail et de l'unicité.
+     *
+     * @param request les informations d'inscription du nouvel utilisateur
+     * @return le profil créé (201), une erreur de validation (400) ou un conflit d'unicité (409)
+     */
     @PostMapping(value = "/req/inscription", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Object>> creerUtilisateur(
@@ -134,6 +177,12 @@ public class RegistrationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
+    /**
+     * Retourne les informations publiques du profil de l'utilisateur actuellement authentifié.
+     *
+     * @param authentication le contexte d'authentification Spring Security courant
+     * @return les informations du profil (200), 401 si non connecté, ou 404 si l'utilisateur n'existe plus
+     */
     @GetMapping(value = {"/req/me", "/req/profil"}, produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<?> profilConnecte(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -151,13 +200,33 @@ public class RegistrationController {
                 .orElseGet(() -> error(HttpStatus.NOT_FOUND, "Utilisateur introuvable."));
     }
 
+    /**
+     * Construit une réponse JSON d'erreur uniforme avec le code HTTP souhaité.
+     *
+     * @param status  le statut HTTP à retourner
+     * @param message le message explicatif destiné au client
+     * @return la réponse HTTP formatée en JSON
+     */
     private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
         return ResponseEntity.status(status).body(Map.of("message", message));
     }
 
+    /**
+     * Données de requête pour l'inscription d'un nouvel utilisateur.
+     *
+     * @param nomUtilisateur le nom d'utilisateur souhaité
+     * @param adresseMail    l'adresse e-mail de l'utilisateur
+     * @param motDePasse     le mot de passe en clair à chiffrer
+     */
     public record RegistrationRequest(String nomUtilisateur,
                                       String adresseMail,
                                       String motDePasse) {}
 
+    /**
+     * Données de requête pour la connexion d'un utilisateur en JSON.
+     *
+     * @param nomUtilisateur le nom d'utilisateur
+     * @param motDePasse     le mot de passe en clair
+     */
     public record LoginRequest(String nomUtilisateur, String motDePasse) {}
 }

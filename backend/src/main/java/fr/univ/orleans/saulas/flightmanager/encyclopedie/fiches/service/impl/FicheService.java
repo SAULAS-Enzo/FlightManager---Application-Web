@@ -14,6 +14,9 @@ import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheSer
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 
+/**
+ * Implémentation du service métier gérant la persistance et le cycle de vie des fiches de l'encyclopédie.
+ */
 @Service
 @Transactional(readOnly = true)
 public class FicheService implements FicheServiceInterface {
@@ -21,27 +24,45 @@ public class FicheService implements FicheServiceInterface {
     private final FicheDao dao;
     private final UtilisateurDao daoUtilisateur;
 
+    /**
+     * Construit le service des fiches avec ses référentiels de données.
+     *
+     * @param dao            le référentiel JPA des fiches
+     * @param daoUtilisateur le référentiel JPA des utilisateurs
+     */
     public FicheService(FicheDao dao, UtilisateurDao daoUtilisateur) {
         this.dao = dao;
         this.daoUtilisateur = daoUtilisateur;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Optional<List<Fiche>> getFichesUtilisateur(Long id) {
         return daoUtilisateur.findById(id)
                 .map(utilisateur -> dao.findByAuteurId(id));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public List<Fiche> getFichesPubliques() {
         return dao.findByPubliqueTrue();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     public Optional<Fiche> getFicheById(Long id) {
         return dao.findById(id);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Fiche createFiche(Fiche fiche, Utilisateur auteur) {
@@ -54,6 +75,9 @@ public class FicheService implements FicheServiceInterface {
         return dao.save(fiche);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public Optional<Fiche> updateFiche(Long id, String nouveauTitre, String nouvelleDescription, String nouveauLogoUrl,
@@ -78,6 +102,9 @@ public class FicheService implements FicheServiceInterface {
         });
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
     @Transactional
     public boolean deleteFiche(Long id) {
