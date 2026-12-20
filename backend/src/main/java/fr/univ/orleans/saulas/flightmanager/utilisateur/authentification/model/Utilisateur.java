@@ -26,6 +26,9 @@ public class Utilisateur {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
+    /**
+     * Constructeur sans argument requis par JPA.
+     */
     public Utilisateur() {
     }
 
@@ -43,6 +46,11 @@ public class Utilisateur {
     @OneToMany(mappedBy = "auteur")
     private List<Fiche> fiches = new ArrayList<>();
 
+    /**
+     * Associe une fiche à cet utilisateur et synchronise la relation bidirectionnelle.
+     *
+     * @param fiche la fiche à ajouter (ignorée si {@code null})
+     */
     public void ajouterFiche(Fiche fiche) {
         if (fiche == null) {
             return;
@@ -53,6 +61,11 @@ public class Utilisateur {
         fiche.setAuteur(this);
     }
 
+    /**
+     * Retire une fiche de la liste de cet utilisateur et dissocie l'auteur si nécessaire.
+     *
+     * @param fiche la fiche à retirer (ignorée si {@code null})
+     */
     public void supprimerFiche(Fiche fiche) {
         if (fiche == null) {
             return;
@@ -62,43 +75,94 @@ public class Utilisateur {
         }
     }
 
+    /**
+     * Retire une fiche de l'utilisateur (alias conservé pour compatibilité).
+     *
+     * @param fiche la fiche à retirer
+     * @deprecated Utiliser {@link #supprimerFiche(Fiche)} à la place.
+     */
     @Deprecated
     public void supprimerFicher(Fiche fiche) {
         supprimerFiche(fiche);
     }
 
+    /**
+     * Retourne l'identifiant technique unique de l'utilisateur.
+     *
+     * @return l'identifiant de l'utilisateur
+     */
     public Long getId() {
         return id;
     }
 
+    /**
+     * Retourne le nom d'utilisateur (identifiant de connexion).
+     *
+     * @return le nom d'utilisateur
+     */
     public String getNomUtilisateur() {
         return nomUtilisateur;
     }
 
+    /**
+     * Retourne l'adresse e-mail de l'utilisateur.
+     *
+     * @return l'adresse e-mail
+     */
     public String getAdresseMail() {
         return adresseMail;
     }
 
+    /**
+     * Retourne le mot de passe chiffré de l'utilisateur.
+     *
+     * @return le hash du mot de passe
+     */
     public String getMotDePasse() {
         return motDePasse;
     }
 
+    /**
+     * Retourne la liste des fiches créées par cet utilisateur.
+     *
+     * @return la liste des fiches de l'utilisateur
+     */
     public List<Fiche> getFiches() {
         return fiches;
     }
 
+    /**
+     * Définit le nom d'utilisateur.
+     *
+     * @param nomUtilisateur le nouveau nom d'utilisateur
+     */
     public void setNomUtilisateur(String nomUtilisateur) {
         this.nomUtilisateur = nomUtilisateur;
     }
 
+    /**
+     * Définit l'adresse e-mail de l'utilisateur.
+     *
+     * @param adresseMail la nouvelle adresse e-mail
+     */
     public void setAdresseMail(String adresseMail) {
         this.adresseMail = adresseMail;
     }
 
+    /**
+     * Définit le mot de passe chiffré de l'utilisateur.
+     *
+     * @param motDePasse le nouveau hash de mot de passe
+     */
     public void setMotDePasse(String motDePasse) {
         this.motDePasse = motDePasse;
     }
 
+    /**
+     * Remplace la liste des fiches associées à l'utilisateur.
+     *
+     * @param fiches la nouvelle liste de fiches
+     */
     public void setFiches(List<Fiche> fiches) {
         this.fiches = fiches;
     }

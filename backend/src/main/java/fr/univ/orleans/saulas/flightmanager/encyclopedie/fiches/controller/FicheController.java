@@ -23,6 +23,10 @@ import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheSer
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 
+/**
+ * Contrôleur REST exposant les endpoints de consultation, création, modification et suppression
+ * des fiches de l'encyclopédie aéronautique.
+ */
 @RestController
 @RequestMapping("/encyclopedie")
 public class FicheController {
@@ -30,16 +34,34 @@ public class FicheController {
     private final FicheServiceInterface ficheService;
     private final UtilisateurService utilisateurService;
 
+    /**
+     * Construit le contrôleur des fiches avec ses services métiers associés.
+     *
+     * @param ficheService       le service de gestion des fiches
+     * @param utilisateurService le service de gestion des utilisateurs
+     */
     public FicheController(FicheServiceInterface ficheService, UtilisateurService utilisateurService) {
         this.ficheService = ficheService;
         this.utilisateurService = utilisateurService;
     }
 
+    /**
+     * Récupère la liste de toutes les fiches publiques de l'encyclopédie.
+     *
+     * @return une réponse HTTP 200 contenant la liste des fiches publiques
+     */
     @GetMapping("/fiches")
     public ResponseEntity<List<Fiche>> getFichesPubliques() {
         return ResponseEntity.ok(ficheService.getFichesPubliques());
     }
 
+    /**
+     * Récupère une fiche par son identifiant en vérifiant les droits d'accès si elle est privée.
+     *
+     * @param id             l'identifiant unique de la fiche recherchée
+     * @param authentication le contexte d'authentification de l'utilisateur courant (peut être {@code null})
+     * @return la fiche demandée (200), une erreur 403 si la fiche est privée et non détenue, ou 404 si introuvable
+     */
     @GetMapping("/fiches/{id}")
     public ResponseEntity<?> getFicheById(@PathVariable Long id, Authentication authentication) {
         Optional<Fiche> ficheOpt = ficheService.getFicheById(id);
@@ -57,6 +79,14 @@ public class FicheController {
         return ResponseEntity.ok(fiche);
     }
 
+    /**
+     * Récupère les fiches appartenant à un utilisateur donné (toutes ses fiches s'il s'agit du propriétaire connecté,
+     * uniquement ses fiches publiques sinon).
+     *
+     * @param id             l'identifiant de l'utilisateur propriétaire
+     * @param authentication le contexte d'authentification de l'utilisateur courant
+     * @return la liste filtrée des fiches de l'utilisateur (200) ou 404 si l'utilisateur n'existe pas
+     */
     @GetMapping("/utilisateurs/{id}/fiches")
     public ResponseEntity<List<Fiche>> getFichesUtilisateur(@PathVariable Long id, Authentication authentication) {
         Optional<Utilisateur> proprietaireOpt = utilisateurService.findById(id);
@@ -76,6 +106,12 @@ public class FicheController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /**
+     * Récupère l'ensemble des fiches (publiques et privées) de l'utilisateur actuellement authentifié.
+     *
+     * @param authentication le contexte d'authentification de l'utilisateur connecté
+     * @return la liste des fiches de l'utilisateur connecté (200) ou 401 si non authentifié
+     */
     @GetMapping("/mes-fiches")
     public ResponseEntity<?> getMesFiches(Authentication authentication) {
         Optional<Utilisateur> utilisateurOpt = resoudreUtilisateur(authentication);
@@ -89,6 +125,13 @@ public class FicheController {
                 .orElseGet(() -> ResponseEntity.ok(List.of()));
     }
 
+    /**
+     * Crée une nouvelle fiche dans l'encyclopédie au nom de l'utilisateur authentifié.
+     *
+     * @param request        les données de création de la fiche
+     * @param authentication le contexte d'authentification de l'auteur
+     * @return la fiche créée (201), une erreur 400 si des champs obligatoires manquent, ou 401 si non authentifié
+     */
     @PostMapping("/fiches")
     public ResponseEntity<?> creerFiche(@RequestBody(required = false) FicheRequest request,
                                         Authentication authentication) {
@@ -119,6 +162,14 @@ public class FicheController {
         return ResponseEntity.status(HttpStatus.CREATED).body(creee);
     }
 
+    /**
+     * Met à jour une fiche existante après vérification que l'utilisateur connecté en est bien l'auteur.
+     *
+     * @param id             l'identifiant de la fiche à modifier
+     * @param request        les champs de mise à jour de la fiche
+     * @param authentication le contexte d'authentification de l'utilisateur courant
+     * @return la fiche mise à jour (200), 400 si le corps est absent, 403 si non auteur, ou 404 si introuvable
+     */
     @PutMapping("/fiches/{id}")
     public ResponseEntity<?> modifierFiche(@PathVariable Long id,
                                            @RequestBody(required = false) FicheUpdateRequest request,
@@ -151,6 +202,13 @@ public class FicheController {
                         .body(Map.of("message", "Fiche introuvable.")));
     }
 
+    /**
+     * Supprime une fiche existante après vérification que l'utilisateur connecté en est bien l'auteur.
+     *
+     * @param id             l'identifiant de la fiche à supprimer
+     * @param authentication le contexte d'authentification de l'utilisateur courant
+     * @return une réponse vide (204) après suppression, 403 si non auteur, ou 404 si la fiche est introuvable
+     */
     @DeleteMapping("/fiches/{id}")
     public ResponseEntity<?> supprimerFiche(@PathVariable Long id, Authentication authentication) {
         Optional<Fiche> existanteOpt = ficheService.getFicheById(id);
@@ -168,6 +226,12 @@ public class FicheController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Résout l'entité {@link Utilisateur} correspondant au contexte d'authentification fourni.
+     *
+     * @param authentication le contexte d'authentification Spring Security
+     * @return un {@link Optional} contenant l'utilisateur authentifié s'il existe
+     */
     private Optional<Utilisateur> resoudreUtilisateur(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()) {
             return Optional.empty();
@@ -175,6 +239,13 @@ public class FicheController {
         return utilisateurService.findByNomUtilisateur(authentication.getName());
     }
 
+    /**
+     * Vérifie si l'utilisateur actuellement authentifié est l'auteur de la fiche donnée.
+     *
+     * @param fiche          la fiche à contrôler
+     * @param authentication le contexte d'authentification courant
+     * @return {@code true} si l'utilisateur authentifié est l'auteur de la fiche, {@code false} sinon
+     */
     private boolean estAuteur(Fiche fiche, Authentication authentication) {
         return authentication != null
                 && authentication.isAuthenticated()
@@ -182,12 +253,30 @@ public class FicheController {
                 && authentication.getName().equals(fiche.getAuteur().getNomUtilisateur());
     }
 
+    /**
+     * Données de requête pour la création d'une fiche encyclopédique.
+     *
+     * @param titre       le titre de la fiche
+     * @param description la description du contenu de la fiche
+     * @param logoUrl     l'URL optionnelle du logo ou de l'illustration
+     * @param cheminPDF   le chemin ou l'URL vers le document PDF associé
+     * @param publique    indique si la fiche est visible publiquement
+     */
     public record FicheRequest(String titre,
                                String description,
                                String logoUrl,
                                String cheminPDF,
                                Boolean publique) {}
 
+    /**
+     * Données de requête pour la mise à jour partielle ou complète d'une fiche encyclopédique.
+     *
+     * @param titre       le nouveau titre éventuel de la fiche
+     * @param description la nouvelle description éventuelle de la fiche
+     * @param logoUrl     la nouvelle URL éventuelle du logo
+     * @param cheminPDF   le nouveau chemin éventuel du document PDF
+     * @param publique    la nouvelle visibilité publique ou privée éventuelle
+     */
     public record FicheUpdateRequest(String titre,
                                      String description,
                                      String logoUrl,

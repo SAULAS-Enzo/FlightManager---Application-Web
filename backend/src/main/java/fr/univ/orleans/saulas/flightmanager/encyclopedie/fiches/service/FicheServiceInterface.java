@@ -12,17 +12,23 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.U
 public interface FicheServiceInterface {
 
     /**
+     * Récupère toutes les fiches appartenant à un utilisateur donné.
+     *
      * @param id l'identifiant de l'utilisateur
-     * @return Toutes les fiches appartenant à l'utilisateur si celui-ci existe
+     * @return toutes les fiches appartenant à l'utilisateur si celui-ci existe
      */
     Optional<List<Fiche>> getFichesUtilisateur(Long id);
 
     /**
+     * Récupère la liste de toutes les fiches publiques de l'encyclopédie.
+     *
      * @return la liste de toutes les fiches publiques
      */
     List<Fiche> getFichesPubliques();
 
     /**
+     * Recherche une fiche par son identifiant unique.
+     *
      * @param id l'identifiant de la fiche
      * @return la fiche correspondante si elle existe
      */

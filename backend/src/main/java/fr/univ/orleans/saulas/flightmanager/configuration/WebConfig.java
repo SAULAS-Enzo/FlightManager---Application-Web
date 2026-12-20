@@ -16,6 +16,11 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
+    /**
+     * Configure les gestionnaires de ressources statiques afin de servir les fichiers du dossier {@code /uploads/**}.
+     *
+     * @param registry le registre des gestionnaires de ressources Spring MVC
+     */
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         List<String> locations = new ArrayList<>();
