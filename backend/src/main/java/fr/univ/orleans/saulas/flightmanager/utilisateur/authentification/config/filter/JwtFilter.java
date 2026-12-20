@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.UtilisateurService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

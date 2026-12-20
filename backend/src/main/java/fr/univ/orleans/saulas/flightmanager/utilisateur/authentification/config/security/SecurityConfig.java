@@ -27,8 +27,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.UtilisateurService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.filter.JwtFilter;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 
 @Configuration
 @EnableWebSecurity

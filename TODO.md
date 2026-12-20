@@ -1,4 +1,19 @@
+# Workflows
+## Back-End (depuis backend/)
+mvn checkstyle:check
+mvn clean verify
+
+## Front-End (depuis frontend/)
+npm run lint
+npm audit --audit-level=high
+npm run build
+
+--- 
+
+# TODO Liste
 2. Encyclopédie (Base de Connaissances)
+```
+Encyclopédie
 ├── Météorologie Aéronautique
 │   ├── Nébulosité & Nuages
 │   ├── Messages d'observation et prévision (METAR, SPECI, TAF)

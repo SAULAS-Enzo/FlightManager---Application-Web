@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheServiceInterface;
-import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.UtilisateurService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 
 @RestController
 @RequestMapping("/encyclopedie")
