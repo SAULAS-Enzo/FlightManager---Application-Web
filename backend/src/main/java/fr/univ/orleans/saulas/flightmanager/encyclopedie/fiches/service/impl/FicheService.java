@@ -1,16 +1,19 @@
 package fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.dao.FicheDao;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
-import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheServiceInterface;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.IFicheService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 
@@ -19,8 +22,10 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.U
  */
 @Service
 @Transactional(readOnly = true)
-public class FicheService implements FicheServiceInterface {
+public class FicheService implements IFicheService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(FicheService.class); 
+    
     private final FicheDao dao;
     private final UtilisateurDao daoUtilisateur;
 
@@ -40,8 +45,7 @@ public class FicheService implements FicheServiceInterface {
      */
     @Override
     public Optional<List<Fiche>> getFichesUtilisateur(Long id) {
-        return daoUtilisateur.findById(id)
-                .map(utilisateur -> dao.findByAuteurId(id));
+        return daoUtilisateur.findById(id).map(utilisateur -> dao.findByAuteurId(id));
     }
 
     /**
@@ -49,7 +53,13 @@ public class FicheService implements FicheServiceInterface {
      */
     @Override
     public List<Fiche> getFichesPubliques() {
-        return dao.findByPubliqueTrue();
+        List<Fiche> listeFiches = new ArrayList<>();
+        try {
+            listeFiches = dao.findByPubliqueTrue();
+        } catch (Exception e) {
+            LOG.warn("Une erreur est survenue : {}", e);
+        }
+        return listeFiches;
     }
 
     /**

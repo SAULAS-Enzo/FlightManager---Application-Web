@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
-import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheServiceInterface;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.IFicheService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 
@@ -41,7 +41,7 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service
 class FicheControllerTest {
 
     @Mock
-    private FicheServiceInterface ficheService;
+    private IFicheService ficheService;
 
     @Mock
     private UtilisateurService utilisateurService;
