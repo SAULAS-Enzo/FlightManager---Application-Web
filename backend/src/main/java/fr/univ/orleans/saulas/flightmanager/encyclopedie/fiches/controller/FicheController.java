@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -19,9 +20,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
-import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.FicheServiceInterface;
+import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.IFicheService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
+
+import org.slf4j.Logger;
 
 /**
  * Contrôleur REST exposant les endpoints de consultation, création, modification et suppression
@@ -31,7 +34,9 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service
 @RequestMapping("/encyclopedie")
 public class FicheController {
 
-    private final FicheServiceInterface ficheService;
+    private static final Logger LOG = LoggerFactory.getLogger(FicheController.class);
+
+    private final IFicheService ficheService;
     private final UtilisateurService utilisateurService;
 
     /**
@@ -40,7 +45,7 @@ public class FicheController {
      * @param ficheService       le service de gestion des fiches
      * @param utilisateurService le service de gestion des utilisateurs
      */
-    public FicheController(FicheServiceInterface ficheService, UtilisateurService utilisateurService) {
+    public FicheController(IFicheService ficheService, UtilisateurService utilisateurService) {
         this.ficheService = ficheService;
         this.utilisateurService = utilisateurService;
     }
@@ -66,14 +71,14 @@ public class FicheController {
     public ResponseEntity<?> getFicheById(@PathVariable Long id, Authentication authentication) {
         Optional<Fiche> ficheOpt = ficheService.getFicheById(id);
         if (ficheOpt.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("message", "Fiche introuvable."));
+            LOG.warn("Fiche introuvable pour l'identifiant {}", id);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Fiche introuvable."));
         }
 
         Fiche fiche = ficheOpt.get();
         if (!fiche.estPublique() && !estAuteur(fiche, authentication)) {
-            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-                    .body(Map.of("message", "Cette fiche est privée."));
+            LOG.warn("Tentative d'accès à une donnée privée !");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN) .body(Map.of("message", "Cette fiche est privée."));
         }
 
         return ResponseEntity.ok(fiche);

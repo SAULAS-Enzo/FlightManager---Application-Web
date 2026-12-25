@@ -33,10 +33,13 @@ import org.slf4j.Logger;
 @RestController
 public class RegistrationController {
 
-    private static final Pattern EMAIL_PATTERN =
-            Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+    private static final String EMAIL_PATTERN = "\\S+@\\S+\\.\\S+";
 
     private static final Logger LOG = LoggerFactory.getLogger(RegistrationController.class);
+
+    private static final String NOM_UTILISATEUR = "nomUtilisateur";
+    private static final String MESSAGE = "message";
+
 
     private final UtilisateurService utilisateurService;
     private final PasswordEncoder passwordEncoder;
@@ -112,13 +115,14 @@ public class RegistrationController {
             Map<String, Object> result = new HashMap<>();
             result.put("token", jwtUtils.genereToken(usernameClean));
             result.put("type", "Bearer");
-            result.put("nomUtilisateur", usernameClean);
+            result.put(NOM_UTILISATEUR, usernameClean);
             utilisateurService.findByNomUtilisateur(usernameClean)
                     .ifPresent(u -> result.put("id", u.getId()));
-            result.put("message", "Connexion réussie.");
+            result.put(MESSAGE, "Connexion réussie.");
+            LOG.info("Utilisateur {} connecté !", usernameClean);
             return ResponseEntity.ok(result);
         } catch (AuthenticationException exception) {
-            LOG.info("Échec d'authentification pour '{}': {}", usernameClean, exception.getMessage());
+            LOG.warn("Échec d'authentification pour '{}': {}", usernameClean, exception.getMessage());
             return erreurConnexion();
         }
     }
@@ -129,8 +133,9 @@ public class RegistrationController {
      * @return une réponse HTTP 401 contenant un message d'erreur générique
      */
     private ResponseEntity<Map<String, String>> erreurConnexion() {
+        LOG.warn("Nom d'utilisateur ou mot de passe invalide");
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
-                Map.of("message", "Nom d'utilisateur ou mot de passe invalide."));
+                Map.of(MESSAGE, "Nom d'utilisateur ou mot de passe invalide."));
     }
 
     /**
@@ -152,7 +157,7 @@ public class RegistrationController {
 
         String nomUtilisateur = request.nomUtilisateur().trim();
         String adresseMail = request.adresseMail().trim();
-        if (!EMAIL_PATTERN.matcher(adresseMail).matches()) {
+        if (!adresseMail.matches(EMAIL_PATTERN)) {
             return error(HttpStatus.BAD_REQUEST, "L'adresse email n'est pas valide.");
         }
         if (utilisateurService.findByNomUtilisateur(nomUtilisateur).isPresent()) {
@@ -171,9 +176,9 @@ public class RegistrationController {
         if (cree.getId() != null) {
             body.put("id", cree.getId());
         }
-        body.put("nomUtilisateur", cree.getNomUtilisateur());
+        body.put(NOM_UTILISATEUR, cree.getNomUtilisateur());
         body.put("adresseMail", cree.getAdresseMail());
-        body.put("message", "Compte créé avec succès.");
+        body.put(MESSAGE, "Compte créé avec succès.");
         return ResponseEntity.status(HttpStatus.CREATED).body(body);
     }
 
@@ -193,7 +198,7 @@ public class RegistrationController {
                 .<ResponseEntity<?>>map(utilisateur -> {
                     Map<String, Object> profil = new HashMap<>();
                     profil.put("id", utilisateur.getId());
-                    profil.put("nomUtilisateur", utilisateur.getNomUtilisateur());
+                    profil.put(NOM_UTILISATEUR, utilisateur.getNomUtilisateur());
                     profil.put("adresseMail", utilisateur.getAdresseMail());
                     return ResponseEntity.ok(profil);
                 })
@@ -208,7 +213,7 @@ public class RegistrationController {
      * @return la réponse HTTP formatée en JSON
      */
     private ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
-        return ResponseEntity.status(status).body(Map.of("message", message));
+        return ResponseEntity.status(status).body(Map.of(MESSAGE, message));
     }
 
     /**

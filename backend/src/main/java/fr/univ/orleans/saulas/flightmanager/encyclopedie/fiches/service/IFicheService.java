@@ -9,7 +9,7 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.U
 /**
  * Interface du service métier pour la gestion des fiches de l'encyclopédie.
  */
-public interface FicheServiceInterface {
+public interface IFicheService {
 
     /**
      * Récupère toutes les fiches appartenant à un utilisateur donné.
