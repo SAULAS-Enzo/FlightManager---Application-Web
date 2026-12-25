@@ -2,7 +2,6 @@ package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.contro
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
