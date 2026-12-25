@@ -20,7 +20,7 @@ function App() {
         <Route path='/profile' element={<Home/>}/>
 
         <Route path='/encyclopedie' element={<EncyclopedieHome/>}/>
-        <Route path='/operationnel' element={<Home/>}/>
+        <Route path='/navigation' element={<Home/>}/>
         <Route path='/quizz' element={<Home/>}/>
         
       </Routes>

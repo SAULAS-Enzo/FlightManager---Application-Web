@@ -1,7 +1,7 @@
 import '../styles/home.css';
 import { useNavigate } from 'react-router-dom';
 
-function Operationnel()
+function Navigation()
 {
     const navigate = useNavigate();
 
@@ -9,10 +9,10 @@ function Operationnel()
         <button 
           type="button" 
           className="article-button" 
-          onClick={() => navigate('/operationnel')}
+          onClick={() => navigate('/navigation')}
         >
             <article>
-                <h1>OPERATIONNEL</h1>
+                <h1>NAVIGATION</h1>
                 <img src="../assets/img/icons/aeroport2.png"/>
                 <h2>Créer, importer, exporter et enregistrer son plan de vol</h2>
                 <br />
@@ -82,9 +82,9 @@ export default function Home()
 {
     return (
         <main>
-            <Operationnel></Operationnel> 
-            <Encyclopedie></Encyclopedie>
-            <Quizz></Quizz>
+            <Navigation /> 
+            <Encyclopedie />
+            <Quizz />
         </main>
     );
 }
