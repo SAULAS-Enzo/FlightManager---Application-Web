@@ -25,5 +25,16 @@ export async function connecterUtilisateur({ nomUtilisateur, motDePasse }) {
         body: new URLSearchParams({ nomUtilisateur, motDePasse })
     });
 
-    return readResponse(response);
+    const data = await readResponse(response);
+    localStorage.setItem('token', data.token);
+    localStorage.setItem('userId', data.id);
+    localStorage.setItem('pseudo', data.nomUtilisateur);
+    return data;
 }
+
+export function deconnecterUtilisateur() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('pseudo');
+}
+

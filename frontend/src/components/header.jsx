@@ -1,12 +1,13 @@
 import '../styles/global.css';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-const user = "Se connecter"; //TODO Connexion
 
 
 export default function Header()
 {
     const navigate = useNavigate();
+    const nomUtilisateur = localStorage.getItem('pseudo');
+    useLocation(); // Force le header à se mettre à jour à chaque changement de page
 
     return (
         <header>
@@ -22,12 +23,32 @@ export default function Header()
                 </div>
             </button>
         
-            <div>
-                <button type="button" class="user-button" onClick={() => navigate('/connexion')}>
-                    <img src="../assets/img/icons/utilisateur.png" alt=""/>
-                    <p>{user}</p>
-                </button>
-            </div>
+            {nomUtilisateur != null ? (
+                <div>
+                    <button
+                        type="button"
+                        className="user-button"
+                        onClick={() => navigate("/profil")}
+                    >
+                    <img src="../assets/img/icons/pilote.png" alt="Profil" />
+                    <p>{nomUtilisateur}</p>
+                    </button>
+                </div>
+                ) : (
+                    <div>
+                         <button
+                            type="button"
+                            className="user-button"
+                            onClick={() => navigate("/connexion")}
+                        >
+                            <img src="../assets/img/icons/utilisateur.png" alt="Profil" />
+                            <p>Se connecter</p>
+                        </button>
+                        
+                    </div>
+               
+            )}
+            
         </header>
     );
 }
