@@ -8,10 +8,14 @@ export default defineConfig({
     resolve: {
         extensions: ['.js', '.jsx']
     },
-    server:{
-        proxy:{
-            '/req':{
-                target: "http://localhost:8080",
+    server: {
+        proxy: {
+            '/req': {
+                target: "http://127.0.0.1:8080",
+                changeOrigin: true
+            },
+            '/api': {
+                target: "http://127.0.0.1:8080",
                 changeOrigin: true
             }
         }

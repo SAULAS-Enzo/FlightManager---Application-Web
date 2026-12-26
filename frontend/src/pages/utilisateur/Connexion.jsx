@@ -21,7 +21,7 @@ function Connexion (){
                 nomUtilisateur: formData.get('nomUtilisateur'),
                 motDePasse: formData.get('motDePasse')
             });
-            navigate('/profile');
+            navigate('/profil');
         } catch (error) {
             setErreur(error.message || 'Impossible de se connecter. Vérifiez votre connexion.');
         } finally {

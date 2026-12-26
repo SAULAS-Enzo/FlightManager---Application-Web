@@ -6,6 +6,7 @@ import Footer from './components/footer'
 import EncyclopedieHome from './pages/encyclopedie/EncyclopedieHome';
 import Connexion from './pages/utilisateur/Connexion';
 import Inscription from './pages/utilisateur/Inscription';
+import Profil from './pages/utilisateur/Profil';
 
 function App() {
   return (
@@ -17,7 +18,7 @@ function App() {
 
         <Route path='/connexion' element={<Connexion/>}/>
         <Route path='/inscription' element={<Inscription/>}/>
-        <Route path='/profile' element={<Home/>}/>
+        <Route path='/profil' element={<Profil/>}/>
 
         <Route path='/encyclopedie' element={<EncyclopedieHome/>}/>
         <Route path='/navigation' element={<Home/>}/>
