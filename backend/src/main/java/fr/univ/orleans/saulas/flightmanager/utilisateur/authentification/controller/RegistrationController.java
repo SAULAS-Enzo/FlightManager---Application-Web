@@ -182,29 +182,6 @@ public class RegistrationController {
     }
 
     /**
-     * Retourne les informations publiques du profil de l'utilisateur actuellement authentifié.
-     *
-     * @param authentication le contexte d'authentification Spring Security courant
-     * @return les informations du profil (200), 401 si non connecté, ou 404 si l'utilisateur n'existe plus
-     */
-    @GetMapping(value = {"/req/me", "/req/profil"}, produces = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<?> profilConnecte(Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) {
-            return error(HttpStatus.UNAUTHORIZED, "Authentification requise.");
-        }
-
-        return utilisateurService.findByNomUtilisateur(authentication.getName())
-                .<ResponseEntity<?>>map(utilisateur -> {
-                    Map<String, Object> profil = new HashMap<>();
-                    profil.put("id", utilisateur.getId());
-                    profil.put(NOM_UTILISATEUR, utilisateur.getNomUtilisateur());
-                    profil.put("adresseMail", utilisateur.getAdresseMail());
-                    return ResponseEntity.ok(profil);
-                })
-                .orElseGet(() -> error(HttpStatus.NOT_FOUND, "Utilisateur introuvable."));
-    }
-
-    /**
      * Construit une réponse JSON d'erreur uniforme avec le code HTTP souhaité.
      *
      * @param status  le statut HTTP à retourner
