@@ -9,8 +9,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.dao.UtilisateurDao;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 /**
  * Service métier de gestion des comptes utilisateurs et d'intégration avec {@link UserDetailsService}

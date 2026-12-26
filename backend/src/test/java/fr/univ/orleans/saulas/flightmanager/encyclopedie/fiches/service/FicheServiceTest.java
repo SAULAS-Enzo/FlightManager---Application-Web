@@ -26,8 +26,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.dao.FicheDao;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.impl.FicheService;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.dao.UtilisateurDao;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 @ExtendWith(MockitoExtension.class)
 class FicheServiceTest {

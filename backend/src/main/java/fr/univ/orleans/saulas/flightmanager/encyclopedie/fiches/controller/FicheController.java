@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.IFicheService;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 import org.slf4j.Logger;
 
