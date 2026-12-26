@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

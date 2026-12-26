@@ -45,3 +45,7 @@ src/main/resources/application.properties
 
 # Garde les fiches en local*
 backend/data/uploads/
+
+### POSTMAN ###
+.postman
+postman

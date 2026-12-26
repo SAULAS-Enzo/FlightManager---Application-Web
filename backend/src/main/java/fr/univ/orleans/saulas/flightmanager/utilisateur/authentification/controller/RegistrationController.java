@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 import org.slf4j.Logger;
 

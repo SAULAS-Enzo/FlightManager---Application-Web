@@ -1,4 +1,4 @@
-package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model;
+package fr.univ.orleans.saulas.flightmanager.utilisateur.model;
 
 import java.util.ArrayList;
 import java.util.List;

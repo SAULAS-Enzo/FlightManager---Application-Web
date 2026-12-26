@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 /**
  * Interface du service métier pour la gestion des fiches de l'encyclopédie.

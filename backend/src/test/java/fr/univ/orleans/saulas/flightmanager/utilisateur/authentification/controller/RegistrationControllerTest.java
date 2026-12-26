@@ -31,8 +31,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 @ExtendWith(MockitoExtension.class)
 class RegistrationControllerTest {

@@ -14,8 +14,8 @@ import org.springframework.util.StringUtils;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.dao.FicheDao;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.IFicheService;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.dao.UtilisateurDao;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 /**
  * Implémentation du service métier gérant la persistance et le cycle de vie des fiches de l'encyclopédie.

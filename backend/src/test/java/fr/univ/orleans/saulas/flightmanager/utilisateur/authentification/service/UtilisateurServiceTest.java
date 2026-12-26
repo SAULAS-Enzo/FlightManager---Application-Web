@@ -21,8 +21,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao.UtilisateurDao;
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.dao.UtilisateurDao;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 @ExtendWith(MockitoExtension.class)
 class UtilisateurServiceTest {

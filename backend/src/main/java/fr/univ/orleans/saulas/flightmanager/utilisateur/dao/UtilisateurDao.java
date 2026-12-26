@@ -1,10 +1,10 @@
-package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.dao;
+package fr.univ.orleans.saulas.flightmanager.utilisateur.dao;
 
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.model.Utilisateur;
+import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
 
 /**
  * Référentiel Spring Data JPA pour l'accès aux entités {@link Utilisateur} en base de données.
@@ -26,5 +26,14 @@ public interface UtilisateurDao extends JpaRepository<Utilisateur, Long> {
      * @return un {@link Optional} contenant l'utilisateur s'il existe
      */
     Optional<Utilisateur> findByAdresseMail(String adresseMail);
+
+
+    /**
+     * Recherche un utilisateur à partir de son identifiant
+     *
+     * @param id l'identifiant de l'utilisateur
+     * @return un {@link Optional} contenant l'utilisateur s'il existe
+     */
+    Optional<Utilisateur> findById(Long id);
 
 }
