@@ -13,7 +13,7 @@ export default function Header() {
         <header>
             <button
                 type="button"
-                className="article-button"
+                className="logo-button"
                 onClick={() => navigate('/home')}
             >
                 <div className="header-brand">

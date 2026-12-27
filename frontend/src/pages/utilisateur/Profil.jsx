@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import styles from '../../styles/profil.module.css';
 import { getUserDetails } from './service/UtilisateurService';
 import { deconnecterUtilisateur, estSessionValide } from './service/AuthentificationService';
 
@@ -43,16 +44,16 @@ function Profil() {
     }, [navigate]);
 
     if (chargement) {
-        return <main><p>Chargement du profil…</p></main>;
+        return <main className={styles.pageProfil}><p>Chargement du profil…</p></main>;
     }
 
     if (erreur) {
         return (
-            <main>
+            <main className={styles.pageProfil}>
                 <p role="alert">{erreur}</p>
                 <button
                     type="button"
-                    className="bouton-se-connecter"
+                    className={styles.boutonDeconnexion}
                     onClick={handleDeconnexion}
                 >
                     Retour à la connexion
@@ -62,14 +63,22 @@ function Profil() {
     }
 
     return (
-        <main>
+        <main className={styles.pageProfil}>
             <h1>Bonjour {utilisateur.nomUtilisateur}</h1>
-            <p>Identifiant : {utilisateur.id}</p>
-            <p>Adresse e-mail : {utilisateur.adresseMail}</p>
+            <section className={styles.blocProfil}>
+                <h2>Mes informations</h2>
+                <p>Identifiant : {utilisateur.id}</p>
+                <p>Adresse e-mail : {utilisateur.adresseMail}</p>
+                <p>Création du compte : {utilisateur.dateCreationCompte}</p>
+            </section>
+
+            <section className={styles.blocProfil}>
+                <h2>Mes fiches</h2>
+            </section>
 
             <button
                 type="button"
-                className="bouton-se-connecter"
+                className={styles.boutonDeconnexion}
                 onClick={handleDeconnexion}
             >
                 Se déconnecter

@@ -1,12 +1,9 @@
-import '../../styles/home.css';
-import '../../styles/encyclopedie.css'
+import styles from '../../styles/encyclopedie.module.css';
 import Menu from './components/menu';
 
-export default function EncyclopedieHome()
-{
-
+export default function EncyclopedieHome() {
     return (
-        <main className="encyclopedie-layout">
+        <main className={styles.encyclopedieLayout}>
             <Menu />
             <section>
                 <h1>Mes favoris</h1>
@@ -14,4 +11,3 @@ export default function EncyclopedieHome()
         </main>
     );
 }
-

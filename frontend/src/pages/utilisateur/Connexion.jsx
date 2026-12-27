@@ -1,9 +1,9 @@
-import '../../styles/utilisateur.css';
+import styles from '../../styles/authentification.module.css';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { connecterUtilisateur } from './service/AuthentificationService.js';
 
-function Connexion (){
+function Connexion() {
     const navigate = useNavigate();
     const location = useLocation();
     const [erreur, setErreur] = useState('');
@@ -30,26 +30,26 @@ function Connexion (){
     }
 
     return (
-        <main>
-            <section>
+        <main className={styles.pageAuth}>
+            <section className={styles.carteAuth}>
                 <form onSubmit={handleSubmit}>
                     <h1>Connexion</h1>
                     {message && <p role="status">{message}</p>}
-                    <div className="inputbox">
+                    <div className={styles.inputbox}>
                         <ion-icon name="email-outline"></ion-icon>
-                        <input name="nomUtilisateur" id="nomUtilisateur" type="text" autoComplete="username" required/>
+                        <input name="nomUtilisateur" id="nomUtilisateur" type="text" autoComplete="username" required />
                         <label htmlFor="nomUtilisateur">Nom d'utilisateur</label>
                     </div>
-                    <div className="inputbox">
+                    <div className={styles.inputbox}>
                         <ion-icon name="lock-closed-outline"></ion-icon>
-                        <input name="motDePasse" id="motDePasse" type="password" autoComplete="current-password" required/>
+                        <input name="motDePasse" id="motDePasse" type="password" autoComplete="current-password" required />
                         <label htmlFor="motDePasse">Mot de passe</label>
                     </div>
-                    {erreur && <p className="form-error" role="alert">{erreur}</p>}
-                    <button className="bouton-se-connecter" type="submit" disabled={envoiEnCours}>
+                    {erreur && <p className={styles.formError} role="alert">{erreur}</p>}
+                    <button className={styles.boutonConnexion} type="submit" disabled={envoiEnCours}>
                         {envoiEnCours ? 'Connexion en cours…' : 'Se connecter'}
                     </button>
-                    <div className="register">
+                    <div className={styles.register}>
                         <p>Vous n'avez pas de compte ? <a href="/inscription">Inscrivez-vous !!</a></p>
                     </div>
                 </form>

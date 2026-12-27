@@ -1,19 +1,18 @@
-import '../styles/home.css';
+import styles from '../styles/home.module.css';
 import { useNavigate } from 'react-router-dom';
 
-function Navigation()
-{
+function Navigation() {
     const navigate = useNavigate();
 
     return (
-        <button 
-          type="button" 
-          className="article-button" 
-          onClick={() => navigate('/navigation')}
+        <button
+            type="button"
+            className={styles.articleButton}
+            onClick={() => navigate('/navigation')}
         >
-            <article>
+            <article className={styles.carte}>
                 <h1>NAVIGATION</h1>
-                <img src="../assets/img/icons/aeroport2.png"/>
+                <img src="../assets/img/icons/aeroport2.png" alt="Navigation" />
                 <h2>Créer, importer, exporter et enregistrer son plan de vol</h2>
                 <br />
                 <p>Possède tous les outils nécessaires à la réalisation d'un plan de vol :</p>
@@ -21,68 +20,64 @@ function Navigation()
                     <li>Spécifications de l'avion</li>
                     <li>Communication avec les ATC</li>
                     <li>Informations météorologiques actuelles</li>
-                    <li>Route à suivre & radiocommunications</li>
+                    <li>Route à suivre &amp; radiocommunications</li>
                     <li>Et encore d'autres informations à importer</li>
                 </ul>
             </article>
         </button>
-        
     );
 }
 
-function Encyclopedie()
-{
+function Encyclopedie() {
     const navigate = useNavigate();
 
     return (
-        <button 
-          type="button" 
-          className="article-button" 
-          onClick={() => navigate('/encyclopedie')}
+        <button
+            type="button"
+            className={styles.articleButton}
+            onClick={() => navigate('/encyclopedie')}
         >
-            <article>
-                <h1>ENCYPLOPEDIE</h1>
-                <img src="../assets/img/icons/reserver-un-avion.png"/>
-                <h2>Apprener, marquer, enregistrer des fiches existantes.</h2>
-                <br  />
+            <article className={styles.carte}>
+                <h1>ENCYCLOPEDIE</h1>
+                <img src="../assets/img/icons/reserver-un-avion.png" alt="Encyclopédie" />
+                <h2>Apprendre, marquer, enregistrer des fiches existantes.</h2>
+                <br />
                 <p>Réunit l'ensemble des fiches courtes pour chaque sujet :</p>
                 <ul>
                     <li>Accéder aux fiches existantes provenant des ressources d'IVAO</li>
-                    <li>Ajouter ses propres fiches aux format PDF</li>
+                    <li>Ajouter ses propres fiches au format PDF</li>
                     <li>Ajouter des fiches à ses favoris</li>
-                    <li>Marquer des fiches comprennant des erreurs</li>
+                    <li>Marquer des fiches comprenant des erreurs</li>
                 </ul>
             </article>
         </button>
     );
 }
 
-function Quizz()
-{
+function Quizz() {
     const navigate = useNavigate();
 
     return (
-        <button 
-          type="button" 
-          class="article-button" 
-          onClick={() => navigate('/quizz')}
+        <button
+            type="button"
+            className={styles.articleButton}
+            onClick={() => navigate('/quizz')}
         >
-            <article>
+            <article className={styles.carte}>
                 <h1>QUIZZ</h1>
-                <img src="../assets/img/icons/passeport.png"/>
-                <h2>Tester ses connaisances pour se préparer aux examens IVAO</h2>
-                <p>Réunit un emsemble de quizz pour tester ses connaisances et ce préparer au mieux aux examens d'IVAO.</p>
-                <p>Ceci grâce à une série de QCM dèjà fait pour chaque thématiques et pour chaque examen de FS3 à PP</p>
+                <img src="../assets/img/icons/passeport.png" alt="Quizz" />
+                <h2>Tester ses connaissances pour se préparer aux examens IVAO</h2>
+                <p>Réunit un ensemble de quizz pour tester ses connaissances et se préparer au mieux aux examens d'IVAO.</p>
+                <p>Ceci grâce à une série de QCM déjà faits pour chaque thématique et pour chaque examen de FS3 à PP.</p>
             </article>
         </button>
     );
 }
 
-export default function Home() 
-{
+export default function Home() {
     return (
-        <main>
-            <Navigation /> 
+        <main className={styles.homeMain}>
+            <Navigation />
             <Encyclopedie />
             <Quizz />
         </main>
