@@ -1,4 +1,13 @@
+import { deconnecterUtilisateur } from './InscriptionService';
+
 async function readResponse(response) {
+    if (response.status === 401 || response.status === 403) {
+        deconnecterUtilisateur();
+        const erreurAuth = new Error('Votre session a expiré, veuillez vous reconnecter.');
+        erreurAuth.sessionExpiree = true;
+        throw erreurAuth;
+    }
+
     const body = await response.json();
 
     if (!response.ok) {

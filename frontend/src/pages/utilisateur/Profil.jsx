@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getUserDetails } from './service/UtilisateurService';
-import { deconnecterUtilisateur } from './service/InscriptionService';
+import { deconnecterUtilisateur, estSessionValide } from './service/InscriptionService';
 
 function Profil() {
     const navigate = useNavigate();
@@ -9,25 +9,30 @@ function Profil() {
     const [erreur, setErreur] = useState('');
     const [chargement, setChargement] = useState(true);
 
-     function handleDeconnexion() {
+    function handleDeconnexion() {
         deconnecterUtilisateur();
-        navigate('/connexion', { state: { message: 'Vous êtes bien déconnecté.' }});
+        navigate('/connexion', { state: { message: 'Vous êtes bien déconnecté.' } });
     }
 
     useEffect(() => {
-        const userId = localStorage.getItem('userId');
-        const token = localStorage.getItem('token');
-
-        if (!userId || !token) {
-            navigate('/connexion');
+        if (!estSessionValide()) {
+            navigate('/connexion', {
+                state: { message: 'Votre session a expiré, veuillez vous reconnecter.' }
+            });
             return;
         }
+
+        const userId = localStorage.getItem('userId');
 
         async function chargerProfil() {
             try {
                 const donnees = await getUserDetails(userId);
                 setUtilisateur(donnees);
             } catch (err) {
+                if (err.sessionExpiree) {
+                    navigate('/connexion', { state: { message: err.message } });
+                    return;
+                }
                 setErreur(err.message || 'Erreur lors du chargement du profil.');
             } finally {
                 setChargement(false);
@@ -42,10 +47,21 @@ function Profil() {
     }
 
     if (erreur) {
-        return <main><p role="alert">{erreur}</p></main>;
+        return (
+            <main>
+                <p role="alert">{erreur}</p>
+                <button
+                    type="button"
+                    className="bouton-se-connecter"
+                    onClick={handleDeconnexion}
+                >
+                    Retour à la connexion
+                </button>
+            </main>
+        );
     }
 
-     return (
+    return (
         <main>
             <h1>Bonjour {utilisateur.nomUtilisateur}</h1>
             <p>Identifiant : {utilisateur.id}</p>

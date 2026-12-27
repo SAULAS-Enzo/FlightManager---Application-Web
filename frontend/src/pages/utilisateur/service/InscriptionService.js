@@ -8,6 +8,40 @@ async function readResponse(response) {
     return body;
 }
 
+export function deconnecterUtilisateur() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('pseudo');
+}
+
+/**
+ * Vérifie qu'un token JWT existe dans le localStorage et que sa date d'expiration (`exp`)
+ * n'est pas dépassée. Si le token est expiré ou malformé, nettoie automatiquement le localStorage.
+ */
+export function estSessionValide() {
+    const token = localStorage.getItem('token');
+    const userId = localStorage.getItem('userId');
+
+    if (!token || !userId) {
+        return false;
+    }
+
+    try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const payload = JSON.parse(atob(base64));
+
+        if (payload.exp && payload.exp * 1000 <= Date.now()) {
+            deconnecterUtilisateur();
+            return false;
+        }
+        return true;
+    } catch {
+        deconnecterUtilisateur();
+        return false;
+    }
+}
+
 export async function inscrireUtilisateur({ nomUtilisateur, adresseMail, motDePasse }) {
     const response = await fetch('/req/inscription', {
         method: 'POST',
@@ -31,10 +65,3 @@ export async function connecterUtilisateur({ nomUtilisateur, motDePasse }) {
     localStorage.setItem('pseudo', data.nomUtilisateur);
     return data;
 }
-
-export function deconnecterUtilisateur() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('pseudo');
-}
-
