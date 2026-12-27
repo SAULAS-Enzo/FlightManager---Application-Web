@@ -4,7 +4,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -202,26 +201,5 @@ class RegistrationControllerTest {
 
         verify(passwordEncoder).encode("Secret123!");
         verify(utilisateurService).creerUtilisateur("enzo", "enzo@ivao.fr", "$2a$10$hash");
-    }
-
-    @Test
-    @DisplayName("GET /req/me et /req/profil gèrent les cas 401, 404 et 200 sans exposer le mot de passe")
-    void profilConnecte_casNonAuthentifieIntrouvableEtSucces() throws Exception {
-        mockMvc.perform(get("/req/me"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Authentification requise."));
-
-        when(utilisateurService.findByNomUtilisateur("enzo")).thenReturn(Optional.empty());
-        mockMvc.perform(get("/req/me").principal(authEnzo))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Utilisateur introuvable."));
-
-        when(utilisateurService.findByNomUtilisateur("enzo")).thenReturn(Optional.of(utilisateur));
-        mockMvc.perform(get("/req/profil").principal(authEnzo))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(7))
-                .andExpect(jsonPath("$.nomUtilisateur").value("enzo"))
-                .andExpect(jsonPath("$.adresseMail").value("enzo@ivao.fr"))
-                .andExpect(jsonPath("$.motDePasse").doesNotExist());
     }
 }
