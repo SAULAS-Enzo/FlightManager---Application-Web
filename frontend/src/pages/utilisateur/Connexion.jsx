@@ -1,7 +1,7 @@
 import '../../styles/utilisateur.css';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { connecterUtilisateur } from './service/InscriptionService.js';
+import { connecterUtilisateur } from './service/AuthentificationService.js';
 
 function Connexion (){
     const navigate = useNavigate();

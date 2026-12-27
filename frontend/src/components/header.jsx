@@ -1,6 +1,6 @@
 import '../styles/global.css';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { estSessionValide } from '../pages/utilisateur/service/InscriptionService';
+import { estSessionValide } from '../pages/utilisateur/service/AuthentificationService';
 
 export default function Header() {
     const navigate = useNavigate();

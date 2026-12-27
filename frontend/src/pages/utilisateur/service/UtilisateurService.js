@@ -1,4 +1,4 @@
-import { deconnecterUtilisateur } from './InscriptionService';
+import { deconnecterUtilisateur } from './AuthentificationService';
 
 async function readResponse(response) {
     if (response.status === 401 || response.status === 403) {
