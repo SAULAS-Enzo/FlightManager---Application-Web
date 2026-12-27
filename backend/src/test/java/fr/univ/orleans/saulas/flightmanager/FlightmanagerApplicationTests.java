@@ -123,13 +123,14 @@ class FlightmanagerApplicationTests {
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andReturn();
 
-        String token = objectMapper.readTree(loginResult.getResponse().getContentAsString())
-                .get("token").asText();
+        JsonNode loginJson = objectMapper.readTree(loginResult.getResponse().getContentAsString());
+        String token = loginJson.get("token").asText();
+        long userId = loginJson.get("id").asLong();
 
-        mockMvc.perform(get("/req/me"))
+        mockMvc.perform(get("/api/utilisateur/" + userId))
                 .andExpect(status().isUnauthorized());
 
-        MvcResult meResult = mockMvc.perform(get("/req/me")
+        MvcResult meResult = mockMvc.perform(get("/api/utilisateur/" + userId)
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nomUtilisateur").value(username))
