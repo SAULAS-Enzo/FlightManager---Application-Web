@@ -1,0 +1,43 @@
+/* Styles isolés dédiés à Profil.jsx */
+
+.pageProfil {
+    max-width: 900px;
+    width: 100%;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.blocProfil {
+    background: rgba(14, 14, 20, 0.65);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+}
+
+.blocProfil h2 {
+    margin-top: 0;
+    color: #E8A245;
+}
+
+.boutonDeconnexion {
+    align-self: flex-start;
+    padding: 0.65rem 1.75rem;
+    border-radius: 40px;
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #111;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.boutonDeconnexion:hover {
+    background-color: #E8A245;
+    color: #111;
+}

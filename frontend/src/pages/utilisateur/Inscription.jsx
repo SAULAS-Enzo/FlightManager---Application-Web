@@ -1,4 +1,4 @@
-import '../../styles/utilisateur.css';
+import styles from '../../styles/authentification.module.css';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { inscrireUtilisateur } from './service/AuthentificationService.js';
@@ -35,42 +35,40 @@ function Inscription() {
     }
 
     return (
-        <main>
-            <section>
+        <main className={styles.pageAuth}>
+            <section className={styles.carteAuth}>
                 <form onSubmit={handleSubmit}>
                     <h1>Inscription</h1>
-                    <div className="inputbox">
+                    <div className={styles.inputbox}>
                         <ion-icon name="person-outline"></ion-icon>
-                        <input type="text" id="nomUtilisateur" name="nomUtilisateur" autoComplete="username" required/>
+                        <input type="text" id="nomUtilisateur" name="nomUtilisateur" autoComplete="username" required />
                         <label htmlFor="nomUtilisateur">Nom d'utilisateur</label>
                     </div>
-                    <div className="inputbox">
+                    <div className={styles.inputbox}>
                         <ion-icon name="mail-outline"></ion-icon>
-                        <input type="email" id="email" name="email" autoComplete="email" required/>
+                        <input type="email" id="email" name="email" autoComplete="email" required />
                         <label htmlFor="email">Email</label>
                     </div>
-
-                    <div className="inputbox">
+                    <div className={styles.inputbox}>
                         <ion-icon name="lock-closed-outline"></ion-icon>
-                        <input type="password" id="motDePasse" name="motDePasse" autoComplete="new-password" required/>
+                        <input type="password" id="motDePasse" name="motDePasse" autoComplete="new-password" required />
                         <label htmlFor="motDePasse">Mot de passe</label>
                     </div>
-                    <div className="inputbox">
+                    <div className={styles.inputbox}>
                         <ion-icon name="lock-closed-outline"></ion-icon>
-                        <input type="password" id="confirmMotDePasse" name="confirmMotDePasse" autoComplete="new-password" required/>
+                        <input type="password" id="confirmMotDePasse" name="confirmMotDePasse" autoComplete="new-password" required />
                         <label htmlFor="confirmMotDePasse">Confirmez le mot de passe</label>
                     </div>
-                    {erreur && <p className="form-error" role="alert">{erreur}</p>}
-                    <button className="bouton-se-connecter" id="submit" type="submit" disabled={envoiEnCours}>
+                    {erreur && <p className={styles.formError} role="alert">{erreur}</p>}
+                    <button className={styles.boutonConnexion} id="submit" type="submit" disabled={envoiEnCours}>
                         {envoiEnCours ? 'Inscription en cours…' : 'Inscrivez-vous'}
                     </button>
-                    <div className="register">
+                    <div className={styles.register}>
                         <p>Vous avez déjà un compte ? <a href="/connexion">Connectez-vous</a></p>
                     </div>
                 </form>
             </section>
         </main>
-        
     );
 }
 
