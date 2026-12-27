@@ -1,6 +1,7 @@
 package fr.univ.orleans.saulas.flightmanager.utilisateur.model;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -42,6 +43,10 @@ public class Utilisateur {
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String motDePasse;
 
+    @Column(nullable = false)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private final Date dateCreationCompte = new Date();
+
     @JsonIgnore
     @OneToMany(mappedBy = "auteur")
     private List<Fiche> fiches = new ArrayList<>();
@@ -73,17 +78,6 @@ public class Utilisateur {
         if (this.fiches.remove(fiche) && fiche.getAuteur() == this) {
             fiche.setAuteur(null);
         }
-    }
-
-    /**
-     * Retire une fiche de l'utilisateur (alias conservé pour compatibilité).
-     *
-     * @param fiche la fiche à retirer
-     * @deprecated Utiliser {@link #supprimerFiche(Fiche)} à la place.
-     */
-    @Deprecated
-    public void supprimerFicher(Fiche fiche) {
-        supprimerFiche(fiche);
     }
 
     /**
@@ -167,5 +161,12 @@ public class Utilisateur {
         this.fiches = fiches;
     }
 
+    /**
+     * Retourne la date de création du compte
+     * @return Date
+     */
+    public Date getDateCreationCompte() {
+        return this.dateCreationCompte;
+    }
 
 }
