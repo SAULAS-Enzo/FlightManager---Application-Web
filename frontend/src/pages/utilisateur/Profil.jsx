@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getUserDetails } from './service/UtilisateurService';
-import { deconnecterUtilisateur, estSessionValide } from './service/InscriptionService';
+import { deconnecterUtilisateur, estSessionValide } from './service/AuthentificationService';
 
 function Profil() {
     const navigate = useNavigate();
