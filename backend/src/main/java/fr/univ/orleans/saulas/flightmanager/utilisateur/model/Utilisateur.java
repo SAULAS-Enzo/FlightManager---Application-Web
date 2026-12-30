@@ -17,36 +17,46 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /**
- * Représente un utilisateur de l'application dans la base de données.
+ * Entité JPA représentant un compte utilisateur enregistré dans la table {@code utilisateur}.
+ * <p>
+ * Par mesure de sécurité, le champ {@code motDePasse} est annoté en {@link JsonProperty.Access#WRITE_ONLY}
+ * afin que l'empreinte BCrypt ne soit jamais sérialisée dans les réponses JSON de l'API REST.
+ * </p>
  */
 @Entity
 @Table(name = "utilisateur")
 public class Utilisateur {
 
+    /** Identifiant primaire auto-généré de l'utilisateur. */
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
     /**
-     * Constructeur sans argument requis par JPA.
+     * Constructeur sans argument requis par la spécification JPA / Hibernate.
      */
     public Utilisateur() {
     }
 
+    /** Pseudonyme unique servant d'identifiant de connexion. */
     @Column(nullable = false, unique = true)
     private String nomUtilisateur;
 
+    /** Adresse e-mail unique associée au compte utilisateur. */
     @Column(nullable = false, unique = true)
     private String adresseMail;
 
+    /** Empreinte BCrypt du mot de passe (exclue de toute sérialisation JSON sortante). */
     @Column(nullable = false)
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     private String motDePasse;
 
+    /** Horodatage de création du compte utilisateur (lecture seule côté API). */
     @Column(nullable = false)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private final Date dateCreationCompte = new Date();
 
+    /** Liste des fiches encyclopédiques rédigées par cet utilisateur. */
     @JsonIgnore
     @OneToMany(mappedBy = "auteur")
     private List<Fiche> fiches = new ArrayList<>();
@@ -56,7 +66,7 @@ public class Utilisateur {
      *
      * @param fiche la fiche à ajouter (ignorée si {@code null})
      */
-    public void ajouterFiche(Fiche fiche) {
+    public void ajouterFiche(final Fiche fiche) {
         if (fiche == null) {
             return;
         }
@@ -71,7 +81,7 @@ public class Utilisateur {
      *
      * @param fiche la fiche à retirer (ignorée si {@code null})
      */
-    public void supprimerFiche(Fiche fiche) {
+    public void supprimerFiche(final Fiche fiche) {
         if (fiche == null) {
             return;
         }
@@ -83,7 +93,7 @@ public class Utilisateur {
     /**
      * Retourne l'identifiant technique unique de l'utilisateur.
      *
-     * @return l'identifiant de l'utilisateur
+     * @return l'identifiant primaire de l'utilisateur
      */
     public Long getId() {
         return id;
@@ -108,7 +118,7 @@ public class Utilisateur {
     }
 
     /**
-     * Retourne le mot de passe chiffré de l'utilisateur.
+     * Retourne l'empreinte BCrypt du mot de passe de l'utilisateur.
      *
      * @return le hash du mot de passe
      */
@@ -130,7 +140,7 @@ public class Utilisateur {
      *
      * @param nomUtilisateur le nouveau nom d'utilisateur
      */
-    public void setNomUtilisateur(String nomUtilisateur) {
+    public void setNomUtilisateur(final String nomUtilisateur) {
         this.nomUtilisateur = nomUtilisateur;
     }
 
@@ -139,16 +149,16 @@ public class Utilisateur {
      *
      * @param adresseMail la nouvelle adresse e-mail
      */
-    public void setAdresseMail(String adresseMail) {
+    public void setAdresseMail(final String adresseMail) {
         this.adresseMail = adresseMail;
     }
 
     /**
-     * Définit le mot de passe chiffré de l'utilisateur.
+     * Définit l'empreinte chiffrée (BCrypt) du mot de passe de l'utilisateur.
      *
      * @param motDePasse le nouveau hash de mot de passe
      */
-    public void setMotDePasse(String motDePasse) {
+    public void setMotDePasse(final String motDePasse) {
         this.motDePasse = motDePasse;
     }
 
@@ -157,16 +167,16 @@ public class Utilisateur {
      *
      * @param fiches la nouvelle liste de fiches
      */
-    public void setFiches(List<Fiche> fiches) {
+    public void setFiches(final List<Fiche> fiches) {
         this.fiches = fiches;
     }
 
     /**
-     * Retourne la date de création du compte
-     * @return Date
+     * Retourne la date et l'heure de création du compte utilisateur.
+     *
+     * @return la {@link Date} de création du compte
      */
     public Date getDateCreationCompte() {
         return this.dateCreationCompte;
     }
-
 }

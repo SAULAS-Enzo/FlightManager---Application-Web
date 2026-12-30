@@ -1,9 +1,11 @@
 package fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.controller;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -25,13 +27,15 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
+import jakarta.servlet.http.HttpSession;
 
 @ExtendWith(MockitoExtension.class)
 class RegistrationControllerTest {
@@ -45,11 +49,8 @@ class RegistrationControllerTest {
     @Mock
     private AuthenticationManager authenticationManager;
 
-    @Mock
-    private JwtUtils jwtUtils;
-
     @InjectMocks
-    private RegistrationController registrationController;
+    private AuthController authController;
 
     private MockMvc mockMvc;
     private Utilisateur utilisateur;
@@ -57,7 +58,7 @@ class RegistrationControllerTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(registrationController).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(authController).build();
 
         utilisateur = new Utilisateur();
         ReflectionTestUtils.setField(utilisateur, "id", 7L);
@@ -72,22 +73,25 @@ class RegistrationControllerTest {
     }
 
     @Test
-    @DisplayName("POST /req/connexion (JSON) retourne 200 et un jeton JWT lorsque les identifiants sont valides")
-    void connecterJson_identifiantsValides_retourne200EtToken() throws Exception {
+    @DisplayName("POST /req/connexion (JSON) retourne 200 et enregistre le SecurityContext en session HTTP")
+    void connecterJson_identifiantsValides_retourne200EtCreeSession() throws Exception {
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authEnzo);
-        when(jwtUtils.genereToken("enzo")).thenReturn("jwt-mock-token");
         when(utilisateurService.findByNomUtilisateur("enzo")).thenReturn(Optional.of(utilisateur));
 
-        mockMvc.perform(post("/req/connexion")
+        MvcResult result = mockMvc.perform(post("/req/connexion")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"nomUtilisateur\":\"  enzo  \",\"motDePasse\":\"Secret123!\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value("jwt-mock-token"))
-                .andExpect(jsonPath("$.type").value("Bearer"))
                 .andExpect(jsonPath("$.id").value(7))
                 .andExpect(jsonPath("$.nomUtilisateur").value("enzo"))
-                .andExpect(jsonPath("$.message").value("Connexion réussie."));
+                .andExpect(jsonPath("$.message").value("Connexion réussie."))
+                .andExpect(jsonPath("$.token").doesNotExist())
+                .andReturn();
+
+        HttpSession session = result.getRequest().getSession(false);
+        assertNotNull(session);
+        assertNotNull(session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
     }
 
     @Test
@@ -117,25 +121,43 @@ class RegistrationControllerTest {
                         .content("{\"nomUtilisateur\":\"enzo\",\"motDePasse\":\"mauvais\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Nom d'utilisateur ou mot de passe invalide."));
-
-        verify(jwtUtils, never()).genereToken(any());
     }
 
     @Test
-    @DisplayName("POST /req/connexion (formulaire) authentifie et retourne 200 avec le jeton JWT")
+    @DisplayName("POST /req/connexion (formulaire) authentifie et sauvegarde la session HTTP")
     void connecterParFormulaire_identifiantsValides_retourne200() throws Exception {
         when(authenticationManager.authenticate(any(UsernamePasswordAuthenticationToken.class)))
                 .thenReturn(authEnzo);
-        when(jwtUtils.genereToken("enzo")).thenReturn("jwt-form-token");
         when(utilisateurService.findByNomUtilisateur("enzo")).thenReturn(Optional.of(utilisateur));
 
-        mockMvc.perform(post("/req/connexion")
+        MvcResult result = mockMvc.perform(post("/req/connexion")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .param("nomUtilisateur", "enzo")
                         .param("motDePasse", "Secret123!"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").value("jwt-form-token"))
-                .andExpect(jsonPath("$.nomUtilisateur").value("enzo"));
+                .andExpect(jsonPath("$.nomUtilisateur").value("enzo"))
+                .andReturn();
+
+        HttpSession session = result.getRequest().getSession(false);
+        assertNotNull(session);
+        assertNotNull(session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY));
+    }
+
+    @Test
+    @DisplayName("GET /req/me retourne 401 sans session et 200 avec les infos de session si connecté")
+    void sessionCourante_verifiePresenceAuthentication() throws Exception {
+        mockMvc.perform(get("/req/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Authentification requise."));
+
+        when(utilisateurService.findByNomUtilisateur("enzo")).thenReturn(Optional.of(utilisateur));
+
+        mockMvc.perform(get("/req/me").principal(authEnzo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(7))
+                .andExpect(jsonPath("$.nomUtilisateur").value("enzo"))
+                .andExpect(jsonPath("$.adresseMail").value("enzo@ivao.fr"))
+                .andExpect(jsonPath("$.roles[0]").value("ROLE_USER"));
     }
 
     @Test

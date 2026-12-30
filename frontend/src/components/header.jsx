@@ -1,13 +1,29 @@
 import '../styles/global.css';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { estSessionValide } from '../pages/utilisateur/service/AuthentificationService';
+import { estSessionValide, verifierSessionServeur } from '../pages/utilisateur/service/AuthentificationService';
 
 export default function Header() {
     const navigate = useNavigate();
-    useLocation(); // Force le header à se mettre à jour à chaque changement de page
+    const location = useLocation();
+    const [nomUtilisateur, setNomUtilisateur] = useState(() =>
+        estSessionValide() ? localStorage.getItem('pseudo') : null
+    );
 
-    const connecte = estSessionValide();
-    const nomUtilisateur = connecte ? localStorage.getItem('pseudo') : null;
+    useEffect(() => {
+        const pseudoLocal = estSessionValide() ? localStorage.getItem('pseudo') : null;
+        setNomUtilisateur(pseudoLocal);
+
+        if (pseudoLocal) {
+            verifierSessionServeur().then((session) => {
+                if (!session) {
+                    setNomUtilisateur(null);
+                } else if (session.nomUtilisateur) {
+                    setNomUtilisateur(session.nomUtilisateur);
+                }
+            });
+        }
+    }, [location.pathname]);
 
     return (
         <header>

@@ -14,18 +14,21 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 
 /**
- * Contrôleur REST gérant la consultation des informations du profil d'un utilisateur.
+ * Contrôleur REST exposant les endpoints protégés par session HTTP ({@code JSESSIONID})
+ * dédiés à la consultation des informations du profil d'un utilisateur.
  */
 @RestController
 @RequestMapping("/api/utilisateur")
 public class UtilisateurController {
 
+    /** Journal applicatif SLF4J du contrôleur de profil. */
     private static final Logger LOG = LoggerFactory.getLogger(UtilisateurController.class);
 
+    /** Service métier de récupération des détails d'un profil utilisateur. */
     private final IUtilisateurService service;
 
     /**
-     * Construit le contrôleur avec le service métier de profil utilisateur injecté par Spring.
+     * Construit le contrôleur REST avec le service métier injecté par le conteneur Spring.
      *
      * @param service le bean {@link IUtilisateurService} déclaré dans {@code ProfileConfiguration}
      */
@@ -34,10 +37,16 @@ public class UtilisateurController {
     }
 
     /**
-     * Récupère les détails du profil d'un utilisateur à partir de son identifiant.
+     * Récupère les données publiques et personnelles du profil d'un utilisateur à partir de son identifiant.
+     * <p>
+     * L'accès à cette route exige une session HTTP authentifiée ({@code Cookie: JSESSIONID=...}) ;
+     * dans le cas contraire, Spring Security rejette la requête en amont avec un code HTTP {@code 401}.
+     * </p>
      *
-     * @param id l'identifiant de l'utilisateur recherché
-     * @return les informations de l'utilisateur (200), 204 si introuvable, ou 400 si la requête est invalide
+     * @param id l'identifiant primaire strictement positif de l'utilisateur recherché
+     * @return l'entité {@link Utilisateur} sérialisée sans mot de passe (HTTP 200),
+     *         HTTP 204 si aucun utilisateur ne correspond à cet identifiant,
+     *         ou HTTP 400 si l'identifiant fourni est nul ou négatif
      */
     @Operation(summary = "Rechercher les données de l'utilisateur connecté", responses = {
         @ApiResponse(responseCode = "200", description = "Succes"),
@@ -51,7 +60,7 @@ public class UtilisateurController {
                 Utilisateur utilisateur = service.getUserDetails(id);
                 return ResponseEntity.ok(utilisateur);
             } catch (Exception e) {
-                LOG.warn("Une erreur est survenue : {}", e.getMessage());
+                LOG.warn("Une erreur est survenue lors de la lecture du profil {} : {}", id, e.getMessage());
                 return ResponseEntity.noContent().build();
             }
         }

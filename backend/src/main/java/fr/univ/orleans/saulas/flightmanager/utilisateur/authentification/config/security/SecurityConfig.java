@@ -22,24 +22,39 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.filter.JwtFilter;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 
 /**
- * Configuration principale de Spring Security : encodage des mots de passe, politique CORS,
- * authentification stateless par jeton JWT et règles d'autorisation des endpoints HTTP.
+ * Configuration principale de la sécurité Spring Security reposant sur les sessions HTTP ({@code JSESSIONID}).
+ * <p>
+ * Cette classe déclare l'ensemble des briques nécessaires à une authentification stateful entre
+ * le client React et le serveur Spring Boot :
+ * </p>
+ * <ul>
+ *   <li>le hachage des mots de passe avec {@link BCryptPasswordEncoder} ;</li>
+ *   <li>la vérification des identifiants en base MariaDB via {@link DaoAuthenticationProvider} ;</li>
+ *   <li>la politique CORS autorisant l'échange de cookies cross-origin ({@code allowCredentials(true)}) ;</li>
+ *   <li>la création de session à la demande ({@link SessionCreationPolicy#IF_REQUIRED}) et sa destruction
+ *       complète (mémoire serveur + cookie {@code JSESSIONID}) lors de l'appel à {@code /req/deconnexion}.</li>
+ * </ul>
  */
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     /**
-     * Fournit l'encodeur de mots de passe basé sur l'algorithme BCrypt.
+     * Constructeur par défaut de la configuration de sécurité Spring.
+     */
+    public SecurityConfig() {
+    }
+
+    /**
+     * Fournit l'encodeur de mots de passe basé sur la fonction de hachage adaptative BCrypt
+     * (générant automatiquement un sel aléatoire par mot de passe).
      *
      * @return une instance de {@link BCryptPasswordEncoder}
      */
@@ -49,14 +64,17 @@ public class SecurityConfig {
     }
 
     /**
-     * Configure le fournisseur d'authentification appuyé sur le service utilisateur et BCrypt.
+     * Configure le fournisseur d'authentification Spring Security chargé de comparer le mot de passe
+     * saisi au hash BCrypt stocké dans MariaDB via {@link UtilisateurService}.
      *
-     * @param service         le service de chargement des utilisateurs
-     * @param passwordEncoder l'encodeur de mots de passe utilisé pour la vérification
-     * @return le {@link AuthenticationProvider} configuré
+     * @param service         le service {@code UserDetailsService} chargeant les utilisateurs en base
+     * @param passwordEncoder l'encodeur BCrypt utilisé pour vérifier l'empreinte du mot de passe
+     * @return l'instance {@link AuthenticationProvider} configurée
      */
     @Bean
-    public AuthenticationProvider authenticationProvider(UtilisateurService service, PasswordEncoder passwordEncoder) {
+    public AuthenticationProvider authenticationProvider(
+            final UtilisateurService service,
+            final PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
         provider.setUserDetailsService(service);
         provider.setPasswordEncoder(passwordEncoder);
@@ -64,58 +82,70 @@ public class SecurityConfig {
     }
 
     /**
-     * Expose le gestionnaire d'authentification Spring Security en tant que bean injectable.
+     * Expose le gestionnaire d'authentification central {@link AuthenticationManager} afin qu'il puisse
+     * être injecté dans {@code AuthController} lors du traitement des requêtes de connexion.
      *
-     * @param configuration la configuration d'authentification Spring
-     * @return le {@link AuthenticationManager} de l'application
+     * @param configuration la configuration d'authentification interne de Spring Security
+     * @return le {@link AuthenticationManager} prêt à authentifier les jetons {@code UsernamePassword}
      * @throws Exception si le gestionnaire d'authentification ne peut pas être initialisé
      */
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+    public AuthenticationManager authenticationManager(final AuthenticationConfiguration configuration)
+            throws Exception {
         return configuration.getAuthenticationManager();
     }
 
     /**
-     * Configure la politique CORS autorisant les origines du Front-End à appeler l'API REST.
+     * Configure la politique CORS (Cross-Origin Resource Sharing) indispensable pour que le navigateur
+     * accepte le {@code Set-Cookie: JSESSIONID=...} et renvoie le cookie {@code JSESSIONID} entre
+     * l'origine du Front-End (ex. {@code http://localhost:5173}) et celle du Backend ({@code :8080}).
+     * <p>
+     * Conformément au standard CORS, lorsque {@code allowCredentials} vaut {@code true}, la liste
+     * des origines autorisées doit être explicite (le joker {@code "*"} est interdit par les navigateurs).
+     * </p>
      *
-     * @param allowedOrigins la liste des origines autorisées séparées par des virgules
-     * @return la source de configuration CORS {@link CorsConfigurationSource}
+     * @param allowedOrigins la liste des origines Front-End autorisées, séparées par des virgules
+     * @return la source de configuration CORS {@link CorsConfigurationSource} appliquée à toutes les routes
      */
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000}") String allowedOrigins) {
-        CorsConfiguration configuration = new CorsConfiguration();
+            @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000}")
+            final String allowedOrigins) {
+        CorsConfiguration config = new CorsConfiguration();
         List<String> origins = Arrays.stream(allowedOrigins.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())
                 .toList();
-        configuration.setAllowedOrigins(origins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
-        configuration.setExposedHeaders(List.of("Authorization"));
-        configuration.setAllowCredentials(true);
+        config.setAllowedOrigins(origins);
+        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        config.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"));
+        config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration("/**", config);
         return source;
     }
 
     /**
-     * Définit la chaîne de filtres de sécurité HTTP (stateless, gestion JSON des erreurs 401/403,
-     * routes publiques et insertion du filtre {@link JwtFilter}).
+     * Définit la chaîne de filtres de sécurité HTTP de l'application :
+     * <ul>
+     *   <li>désactivation des formulaires HTML natifs et de HTTP Basic au profit d'une API REST JSON ;</li>
+     *   <li>retour systématique de réponses JSON propres sur les erreurs {@code 401} et {@code 403} ;</li>
+     *   <li>ouverture publique des routes d'authentification, de documentation OpenAPI et de lecture encyclopédique ;</li>
+     *   <li>gestion d'état par session HTTP ({@link SessionCreationPolicy#IF_REQUIRED}) ;</li>
+     *   <li>invalidation de la {@code HttpSession} serveur et effacement du cookie {@code JSESSIONID} sur {@code /req/deconnexion}.</li>
+     * </ul>
      *
-     * @param httpSecurity           le constructeur de sécurité HTTP Spring
-     * @param authenticationProvider le fournisseur d'authentification DAO
-     * @param jwtFilter              le filtre de validation des jetons JWT
+     * @param http                   le constructeur de sécurité HTTP fourni par Spring Security
+     * @param authenticationProvider le fournisseur d'authentification DAO relié à MariaDB
      * @return la chaîne de filtres {@link SecurityFilterChain} construite
-     * @throws Exception en cas d'erreur lors de la configuration de la sécurité HTTP
+     * @throws Exception en cas d'erreur lors de la construction de la chaîne de sécurité
      */
     @Bean
     public SecurityFilterChain securityFilterChain(
-            HttpSecurity httpSecurity,
-            AuthenticationProvider authenticationProvider,
-            JwtFilter jwtFilter) throws Exception {
-        return httpSecurity
+            final HttpSecurity http,
+            final AuthenticationProvider authenticationProvider) throws Exception {
+        return http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
@@ -134,11 +164,12 @@ public class SecurityConfig {
                             response.setContentType(MediaType.APPLICATION_JSON_VALUE);
                             response.getWriter().write("{\"message\":\"Accès refusé.\"}");
                         }))
-                .authorizeHttpRequests(registry -> {
-                    registry.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
-                    registry.requestMatchers(
+                .authorizeHttpRequests(auth -> {
+                    auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
+                    auth.requestMatchers(
                             "/req/connexion",
                             "/req/inscription",
+                            "/req/deconnexion",
                             "/error",
                             "/actuator/health",
                             "/swagger-ui/**",
@@ -149,11 +180,22 @@ public class SecurityConfig {
                             "/css/**",
                             "/js/**",
                             "/images/**").permitAll();
-                    registry.requestMatchers(HttpMethod.GET, "/encyclopedie/**").permitAll();
-                    registry.anyRequest().authenticated();
+                    auth.requestMatchers(HttpMethod.GET, "/encyclopedie/**").permitAll();
+                    auth.anyRequest().authenticated();
                 })
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .sessionManagement(session -> session
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                .logout(logout -> logout
+                        .logoutUrl("/req/deconnexion")
+                        .invalidateHttpSession(true)
+                        .clearAuthentication(true)
+                        .deleteCookies("JSESSIONID")
+                        .logoutSuccessHandler((req, res, auth) -> {
+                            res.setStatus(HttpStatus.OK.value());
+                            res.setCharacterEncoding(StandardCharsets.UTF_8.name());
+                            res.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                            res.getWriter().write("{\"message\":\"Déconnexion réussie.\"}");
+                        }))
                 .build();
     }
 }
