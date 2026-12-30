@@ -10,6 +10,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -55,6 +57,10 @@ public class Utilisateur {
     @Column(nullable = false)
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private final Date dateCreationCompte = new Date();
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private Role role = Role.USER;
 
     /** Liste des fiches encyclopédiques rédigées par cet utilisateur. */
     @JsonIgnore
@@ -178,5 +184,9 @@ public class Utilisateur {
      */
     public Date getDateCreationCompte() {
         return this.dateCreationCompte;
+    }
+
+    public Role getRole(){
+        return this.role;
     }
 }

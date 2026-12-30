@@ -15,6 +15,7 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -42,6 +43,7 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service
  *       complète (mémoire serveur + cookie {@code JSESSIONID}) lors de l'appel à {@code /req/deconnexion}.</li>
  * </ul>
  */
+@EnableMethodSecurity
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
@@ -59,7 +61,7 @@ public class SecurityConfig {
      * @return une instance de {@link BCryptPasswordEncoder}
      */
     @Bean
-    public PasswordEncoder passwordEncoder() {
+    PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
@@ -72,7 +74,7 @@ public class SecurityConfig {
      * @return l'instance {@link AuthenticationProvider} configurée
      */
     @Bean
-    public AuthenticationProvider authenticationProvider(
+    AuthenticationProvider authenticationProvider(
             final UtilisateurService service,
             final PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -90,7 +92,7 @@ public class SecurityConfig {
      * @throws Exception si le gestionnaire d'authentification ne peut pas être initialisé
      */
     @Bean
-    public AuthenticationManager authenticationManager(final AuthenticationConfiguration configuration)
+    AuthenticationManager authenticationManager(final AuthenticationConfiguration configuration)
             throws Exception {
         return configuration.getAuthenticationManager();
     }
@@ -108,7 +110,7 @@ public class SecurityConfig {
      * @return la source de configuration CORS {@link CorsConfigurationSource} appliquée à toutes les routes
      */
     @Bean
-    public CorsConfigurationSource corsConfigurationSource(
+    CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.allowed-origins:http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:3000}")
             final String allowedOrigins) {
         CorsConfiguration config = new CorsConfiguration();
@@ -142,7 +144,7 @@ public class SecurityConfig {
      * @throws Exception en cas d'erreur lors de la construction de la chaîne de sécurité
      */
     @Bean
-    public SecurityFilterChain securityFilterChain(
+    SecurityFilterChain securityFilterChain(
             final HttpSecurity http,
             final AuthenticationProvider authenticationProvider) throws Exception {
         return http
@@ -181,6 +183,7 @@ public class SecurityConfig {
                             "/js/**",
                             "/images/**").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/encyclopedie/**").permitAll();
+                    auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
                     auth.anyRequest().authenticated();
                 })
                 .sessionManagement(session -> session
