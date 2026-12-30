@@ -22,13 +22,12 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.config.security.JwtUtils;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -42,9 +41,6 @@ class FlightmanagerApplicationTests {
 
     @Autowired
     private ObjectMapper objectMapper;
-
-    @Autowired
-    private JwtUtils jwtUtils;
 
     @Test
     void contextLoads() {
@@ -102,7 +98,7 @@ class FlightmanagerApplicationTests {
     }
 
     @Test
-    void registrationThenJsonLoginAndAuthenticatedProfileSucceed() throws Exception {
+    void registrationThenSessionLoginProfileAndLogoutSucceed() throws Exception {
         String suffix = UUID.randomUUID().toString();
         String username = "utilisateur-" + suffix;
         String email = "connexion-" + suffix + "@example.com";
@@ -120,51 +116,56 @@ class FlightmanagerApplicationTests {
                                 + "\"motDePasse\":\"0000\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Connexion réussie."))
-                .andExpect(jsonPath("$.token").isNotEmpty())
                 .andReturn();
 
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertNotNull(session, "La connexion doit initialiser une session HTTP");
+
         JsonNode loginJson = objectMapper.readTree(loginResult.getResponse().getContentAsString());
-        String token = loginJson.get("token").asText();
         long userId = loginJson.get("id").asLong();
 
         mockMvc.perform(get("/api/utilisateur/" + userId))
                 .andExpect(status().isUnauthorized());
 
-        MvcResult meResult = mockMvc.perform(get("/api/utilisateur/" + userId)
-                        .header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/req/me").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nomUtilisateur").value(username));
+
+        MvcResult profileResult = mockMvc.perform(get("/api/utilisateur/" + userId)
+                        .session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.nomUtilisateur").value(username))
                 .andExpect(jsonPath("$.adresseMail").value(email))
                 .andReturn();
 
-        assertFalse(meResult.getResponse().getContentAsString().contains("motDePasse"));
+        assertFalse(profileResult.getResponse().getContentAsString().contains("motDePasse"));
+
+        // Déconnexion : invalide la session HTTP côté serveur
+        mockMvc.perform(post("/req/deconnexion").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Déconnexion réussie."));
+
+        mockMvc.perform(get("/api/utilisateur/" + userId).session(session))
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void staleJwtForUnknownUserDoesNotBreakPublicEndpoint() throws Exception {
-        String ghostToken = jwtUtils.genereToken("utilisateur-supprime-" + UUID.randomUUID());
-
-        mockMvc.perform(get("/encyclopedie/fiches")
-                        .header("Authorization", "Bearer " + ghostToken))
-                .andExpect(status().isOk());
-    }
-
-    @Test
-    void corsPreflightAllowsFrontendOrigin() throws Exception {
+    void corsPreflightAllowsFrontendOriginWithCredentials() throws Exception {
         mockMvc.perform(options("/req/connexion")
                         .header("Origin", "http://localhost:5173")
                         .header("Access-Control-Request-Method", "POST")
-                        .header("Access-Control-Request-Headers", "Authorization,Content-Type"))
+                        .header("Access-Control-Request-Headers", "Content-Type"))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
+                .andExpect(header().string("Access-Control-Allow-Credentials", "true"));
     }
 
     @Test
     void ficheCrudEnforcesOwnershipVisibilityAndSafeSerialization() throws Exception {
-        String tokenA = registerAndLogin("piloteA-" + UUID.randomUUID());
-        String tokenB = registerAndLogin("piloteB-" + UUID.randomUUID());
+        MockHttpSession sessionA = registerAndLogin("piloteA-" + UUID.randomUUID());
+        MockHttpSession sessionB = registerAndLogin("piloteB-" + UUID.randomUUID());
 
-        // Création refusée sans token
+        // Création refusée sans session
         mockMvc.perform(post("/encyclopedie/fiches")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titre\":\"METAR\",\"description\":\"Doc METAR\",\"cheminPDF\":\"/uploads/METAR.pdf\",\"publique\":true}"))
@@ -172,7 +173,7 @@ class FlightmanagerApplicationTests {
 
         // Création d'une fiche publique par pilote A
         MvcResult publicRes = mockMvc.perform(post("/encyclopedie/fiches")
-                        .header("Authorization", "Bearer " + tokenA)
+                        .session(sessionA)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titre\":\"METAR\",\"description\":\"Doc METAR\",\"cheminPDF\":\"/uploads/METAR.pdf\",\"publique\":true}"))
                 .andExpect(status().isCreated())
@@ -189,7 +190,7 @@ class FlightmanagerApplicationTests {
 
         // Création d'une fiche privée par pilote A
         MvcResult privateRes = mockMvc.perform(post("/encyclopedie/fiches")
-                        .header("Authorization", "Bearer " + tokenA)
+                        .session(sessionA)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titre\":\"Notes perso\",\"description\":\"Privé\",\"cheminPDF\":\"/uploads/perso.pdf\",\"publique\":false}"))
                 .andExpect(status().isCreated())
@@ -199,7 +200,7 @@ class FlightmanagerApplicationTests {
 
         // Pilote A voit ses 2 fiches, un visiteur anonyme ne voit que la fiche publique de A
         mockMvc.perform(get("/encyclopedie/utilisateurs/" + auteurAId + "/fiches")
-                        .header("Authorization", "Bearer " + tokenA))
+                        .session(sessionA))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
 
@@ -209,38 +210,38 @@ class FlightmanagerApplicationTests {
 
         // Accès à la fiche privée : interdit pour pilote B, autorisé pour pilote A
         mockMvc.perform(get("/encyclopedie/fiches/" + privateId)
-                        .header("Authorization", "Bearer " + tokenB))
+                        .session(sessionB))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(get("/encyclopedie/fiches/" + privateId)
-                        .header("Authorization", "Bearer " + tokenA))
+                        .session(sessionA))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.titre").value("Notes perso"));
 
         // Modification et suppression : interdites pour pilote B, autorisées pour pilote A
         mockMvc.perform(put("/encyclopedie/fiches/" + publicId)
-                        .header("Authorization", "Bearer " + tokenB)
+                        .session(sessionB)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titre\":\"Piratage\"}"))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(put("/encyclopedie/fiches/" + publicId)
-                        .header("Authorization", "Bearer " + tokenA)
+                        .session(sessionA)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"titre\":\"METAR & SPECI\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.titre").value("METAR & SPECI"));
 
         mockMvc.perform(delete("/encyclopedie/fiches/" + privateId)
-                        .header("Authorization", "Bearer " + tokenB))
+                        .session(sessionB))
                 .andExpect(status().isForbidden());
 
         mockMvc.perform(delete("/encyclopedie/fiches/" + privateId)
-                        .header("Authorization", "Bearer " + tokenA))
+                        .session(sessionA))
                 .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/encyclopedie/fiches/" + privateId)
-                        .header("Authorization", "Bearer " + tokenA))
+                        .session(sessionA))
                 .andExpect(status().isNotFound());
     }
 
@@ -261,7 +262,7 @@ class FlightmanagerApplicationTests {
         assertEquals(1, ficheCount, "Hibernate should create the fiche table");
     }
 
-    private String registerAndLogin(String username) throws Exception {
+    private MockHttpSession registerAndLogin(final String username) throws Exception {
         String email = username + "@example.com";
         mockMvc.perform(post("/req/inscription")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -277,7 +278,8 @@ class FlightmanagerApplicationTests {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        return objectMapper.readTree(loginResult.getResponse().getContentAsString())
-                .get("token").asText();
+        MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
+        assertNotNull(session);
+        return session;
     }
 }

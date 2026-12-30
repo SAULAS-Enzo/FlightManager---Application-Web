@@ -8,20 +8,27 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.profile.service.IUtilisa
 import fr.univ.orleans.saulas.flightmanager.utilisateur.profile.service.impl.UtilisateurService;
 
 /**
- * Configuration Spring déclarant les beans du module de profil utilisateur.
+ * Classe de configuration Spring dédiée à l'assemblage par {@link Bean} des composants
+ * métiers du sous-module de consultation de profil utilisateur.
  */
 @Configuration
 public class ProfileConfiguration {
 
     /**
-     * Instancie et configure le bean métier de consultation du profil utilisateur.
+     * Constructeur par défaut de la configuration du module profil.
+     */
+    public ProfileConfiguration() {
+    }
+
+    /**
+     * Instancie et expose dans le conteneur IoC Spring le service métier de consultation du profil.
      * <p>
-     * Le nom du bean est {@code profileUtilisateurService} afin d'éviter tout conflit de nom
-     * avec le service {@code utilisateurService} du module d'authentification.
+     * Le bean est enregistré sous l'identifiant {@code profileUtilisateurService} afin d'éviter toute
+     * collision de nom avec le bean {@code utilisateurService} du sous-module d'authentification.
      * </p>
      *
-     * @param dao le référentiel JPA d'accès aux entités utilisateurs
-     * @return l'instance configurée de {@link IUtilisateurService}
+     * @param dao le référentiel Spring Data JPA permettant d'interroger la table {@code utilisateur}
+     * @return l'implémentation {@link IUtilisateurService} prête à être injectée dans les contrôleurs
      */
     @Bean
     IUtilisateurService profileUtilisateurService(final UtilisateurDao dao) {

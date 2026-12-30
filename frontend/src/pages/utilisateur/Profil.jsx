@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from '../../styles/profil.module.css';
 import { getUserDetails } from './service/UtilisateurService';
-import { deconnecterUtilisateur, estSessionValide } from './service/AuthentificationService';
+import { deconnecterUtilisateur, verifierSessionServeur } from './service/AuthentificationService';
 
 function Profil() {
     const navigate = useNavigate();
@@ -10,23 +10,26 @@ function Profil() {
     const [erreur, setErreur] = useState('');
     const [chargement, setChargement] = useState(true);
 
-    function handleDeconnexion() {
-        deconnecterUtilisateur();
+    async function handleDeconnexion() {
+        await deconnecterUtilisateur();
         navigate('/connexion', { state: { message: 'Vous êtes bien déconnecté.' } });
     }
 
     useEffect(() => {
-        if (!estSessionValide()) {
-            navigate('/connexion', {
-                state: { message: 'Votre session a expiré, veuillez vous reconnecter.' }
-            });
-            return;
-        }
-
-        const userId = localStorage.getItem('userId');
-
         async function chargerProfil() {
             try {
+                let userId = localStorage.getItem('userId');
+                if (!userId) {
+                    const session = await verifierSessionServeur();
+                    if (!session || session.id == null) {
+                        navigate('/connexion', {
+                            state: { message: 'Veuillez vous connecter pour accéder à votre profil.' }
+                        });
+                        return;
+                    }
+                    userId = session.id;
+                }
+
                 const donnees = await getUserDetails(userId);
                 setUtilisateur(donnees);
             } catch (err) {
