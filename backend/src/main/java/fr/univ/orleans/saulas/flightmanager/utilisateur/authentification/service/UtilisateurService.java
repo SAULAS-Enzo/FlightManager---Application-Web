@@ -44,10 +44,10 @@ public class UtilisateurService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable."));
 
         return User.builder()
-                .username(utilisateur.getNomUtilisateur())
-                .password(utilisateur.getMotDePasse())
-                .roles("USER")
-                .build();
+            .username(utilisateur.getNomUtilisateur())
+            .password(utilisateur.getMotDePasse())
+            .roles(utilisateur.getRole().name()) // Spring préfixe automatiquement en "ROLE_USER" ou "ROLE_ADMIN"
+            .build();
     }
 
     /**
