@@ -38,7 +38,7 @@ export default function Header() {
                 </div>
             </button>
 
-            {nomUtilisateur != null ? (
+            {/* {nomUtilisateur != null ? (
                 <div>
                     <button
                         type="button"
@@ -60,7 +60,7 @@ export default function Header() {
                         <p>Se connecter</p>
                     </button>
                 </div>
-            )}
+            )} */}
         </header>
     );
 }
