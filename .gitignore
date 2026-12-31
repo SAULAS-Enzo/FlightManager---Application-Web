@@ -43,8 +43,8 @@ frontend/dist
 
 src/main/resources/application.properties
 
-# Garde les fiches en local*
-backend/data/uploads/
+# # Garde les fiches en local*
+# backend/data/uploads/
 
 ### POSTMAN ###
 .postman
