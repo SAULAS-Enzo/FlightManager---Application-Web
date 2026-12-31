@@ -1,16 +1,18 @@
 import '../styles/global.css';
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { estSessionValide, verifierSessionServeur } from '../pages/utilisateur/service/AuthentificationService';
+// import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+// import { useLocation, useNavigate } from 'react-router-dom';
+// import { estSessionValide } from '../pages/utilisateur/service/AuthentificationService';
+// import { estSessionValide, verifierSessionServeur } from '../pages/utilisateur/service/AuthentificationService';
 
 export default function Header() {
     const navigate = useNavigate();
-    const location = useLocation();
-    const [nomUtilisateur, setNomUtilisateur] = useState(() =>
+    // const location = useLocation();
+    /* const [, setNomUtilisateur] = useState(() =>
         estSessionValide() ? localStorage.getItem('pseudo') : null
-    );
+    ); */
 
-    useEffect(() => {
+    /* useEffect(() => {
         const pseudoLocal = estSessionValide() ? localStorage.getItem('pseudo') : null;
         setNomUtilisateur(pseudoLocal);
 
@@ -23,7 +25,7 @@ export default function Header() {
                 }
             });
         }
-    }, [location.pathname]);
+    }, [location.pathname]); */
 
     return (
         <header>
