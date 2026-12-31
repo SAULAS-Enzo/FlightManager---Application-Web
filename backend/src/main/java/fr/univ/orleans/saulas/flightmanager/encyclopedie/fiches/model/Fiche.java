@@ -256,5 +256,9 @@ public class Fiche {
     }
 
 
+    @Override
+    public String toString() {
+        return "[<" + this.idFiche + "> titre : " + this.titre + ", description : " + this.description + ", logoURL : " + this.logoUrl + ", chemins du PDF : " + this.cheminPDF + ", ajouté le " + this.dateAjout + ", est publique :" + this.estPublique();
+    }
 
 }

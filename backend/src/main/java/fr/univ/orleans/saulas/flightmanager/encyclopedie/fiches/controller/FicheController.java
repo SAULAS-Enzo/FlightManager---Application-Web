@@ -69,6 +69,7 @@ public class FicheController {
      */
     @GetMapping("/fiches/{id}")
     public ResponseEntity<?> getFicheById(@PathVariable Long id, Authentication authentication) {
+        LOG.info(">>> ENTREE : identifiant de la fiche recherchee : {}", id);
         Optional<Fiche> ficheOpt = ficheService.getFicheById(id);
         if (ficheOpt.isEmpty()) {
             LOG.warn("Fiche introuvable pour l'identifiant {}", id);
@@ -80,7 +81,7 @@ public class FicheController {
             LOG.warn("Tentative d'accès à une donnée privée !");
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "Cette fiche est privée."));
         }
-
+        LOG.info("<<< SORTIE : {}", fiche);
         return ResponseEntity.ok(fiche);
     }
 
