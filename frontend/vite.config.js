@@ -13,13 +13,14 @@ export default defineConfig({
                 changeOrigin: true
             },
             '/api': {
-                // Couvre notamment /api/utilisateur/** et /api/encyclopedie/uploads/**
                 target: 'http://127.0.0.1:8080',
                 changeOrigin: true
             },
-            '/encyclopedie': {
+            '/uploads': {
                 target: 'http://127.0.0.1:8080',
-                changeOrigin: true
+                changeOrigin: true,
+                // Ré-encode proprement les caractères accentués (ex: Altimétrie.pdf -> Altim%C3%A9trie.pdf) pour Tomcat
+                rewrite: (path) => encodeURI(decodeURI(path))
             }
         }
     }

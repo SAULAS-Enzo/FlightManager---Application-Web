@@ -1,12 +1,22 @@
 package fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.controller;
 
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.util.StringUtils;
@@ -23,8 +33,6 @@ import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.model.Fiche;
 import fr.univ.orleans.saulas.flightmanager.encyclopedie.fiches.service.IFicheService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service.UtilisateurService;
 import fr.univ.orleans.saulas.flightmanager.utilisateur.model.Utilisateur;
-
-import org.slf4j.Logger;
 
 /**
  * Contrôleur REST exposant les endpoints de consultation, création, modification et suppression
@@ -83,6 +91,83 @@ public class FicheController {
         }
         LOG.info("<<< SORTIE : {}", fiche);
         return ResponseEntity.ok(fiche);
+    }
+
+    /**
+     * Diffuse directement le flux binaire du document PDF associé à une fiche encyclopédique
+     * via une URL ASCII sans accent ({@code /api/encyclopedie/fiches/{id}/pdf}), tout en vérifiant
+     * les droits d'accès si la fiche est privée.
+     *
+     * @param id             l'identifiant unique de la fiche dont on souhaite lire le PDF
+     * @param authentication le contexte d'authentification courant (pour l'accès aux fiches privées)
+     * @return le fichier PDF en affichage {@code inline} (200), 403 si la fiche est privée, ou 404 si introuvable
+     */
+    @GetMapping("/fiches/{id}/pdf")
+    public ResponseEntity<?> getPdfFiche(@PathVariable final Long id, final Authentication authentication) {
+        Optional<Fiche> ficheOpt = ficheService.getFicheById(id);
+        if (ficheOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Fiche introuvable."));
+        }
+
+        Fiche fiche = ficheOpt.get();
+        if (!fiche.estPublique() && !estAuteur(fiche, authentication)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Cette fiche est privée."));
+        }
+
+        Resource ressourcePdf = resoudreRessourcePdf(fiche.getCheminPDF());
+        if (ressourcePdf == null || !ressourcePdf.exists()) {
+            LOG.warn("Fichier PDF introuvable sur le serveur pour le chemin : {}", fiche.getCheminPDF());
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("message", "Fichier PDF introuvable sur le serveur."));
+        }
+
+        String nomFichier = ressourcePdf.getFilename() != null ? ressourcePdf.getFilename() : "fiche-" + id + ".pdf";
+        ContentDisposition disposition = ContentDisposition.inline()
+                .filename(nomFichier, StandardCharsets.UTF_8)
+                .build();
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .body(ressourcePdf);
+    }
+
+    /**
+     * Recherche la ressource physique ou classpath correspondant au {@code cheminPDF} d'une fiche.
+     *
+     * @param cheminPdf le chemin stocké en base (ex. {@code /uploads/fiches/Altimétrie.pdf})
+     * @return la {@link Resource} existante, ou {@code null} si aucun emplacement ne contient le fichier
+     */
+    private Resource resoudreRessourcePdf(final String cheminPdf) {
+        if (!StringUtils.hasText(cheminPdf)) {
+            return null;
+        }
+
+        String cheminRelatif = cheminPdf.trim().replace('\\', '/');
+        while (cheminRelatif.startsWith("/")) {
+            cheminRelatif = cheminRelatif.substring(1);
+        }
+
+        ClassPathResource depuisClasspathStatic = new ClassPathResource("static/" + cheminRelatif);
+        if (depuisClasspathStatic.exists()) {
+            return depuisClasspathStatic;
+        }
+
+        List<Path> candidatsDisque = List.of(
+                Paths.get("src", "main", "resources", "static").resolve(cheminRelatif),
+                Paths.get("backend", "src", "main", "resources", "static").resolve(cheminRelatif),
+                Paths.get(cheminRelatif),
+                Paths.get("backend").resolve(cheminRelatif));
+
+        for (Path candidat : candidatsDisque) {
+            FileSystemResource ressourceDisque = new FileSystemResource(candidat);
+            if (ressourceDisque.exists()) {
+                return ressourceDisque;
+            }
+        }
+        return null;
     }
 
     /**

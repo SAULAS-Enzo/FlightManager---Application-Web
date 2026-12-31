@@ -19,6 +19,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -39,6 +40,7 @@ import fr.univ.orleans.saulas.flightmanager.utilisateur.authentification.service
  *   <li>le hachage des mots de passe avec {@link BCryptPasswordEncoder} ;</li>
  *   <li>la vérification des identifiants en base MariaDB via {@link DaoAuthenticationProvider} ;</li>
  *   <li>la politique CORS autorisant l'échange de cookies cross-origin ({@code allowCredentials(true)}) ;</li>
+ *   <li>l'autorisation d'affichage des PDF en {@code <iframe>} sur la même origine ({@code SAMEORIGIN}) ;</li>
  *   <li>la création de session à la demande ({@link SessionCreationPolicy#IF_REQUIRED}) et sa destruction
  *       complète (mémoire serveur + cookie {@code JSESSIONID}) lors de l'appel à {@code /req/deconnexion}.</li>
  * </ul>
@@ -101,10 +103,6 @@ public class SecurityConfig {
      * Configure la politique CORS (Cross-Origin Resource Sharing) indispensable pour que le navigateur
      * accepte le {@code Set-Cookie: JSESSIONID=...} et renvoie le cookie {@code JSESSIONID} entre
      * l'origine du Front-End (ex. {@code http://localhost:5173}) et celle du Backend ({@code :8080}).
-     * <p>
-     * Conformément au standard CORS, lorsque {@code allowCredentials} vaut {@code true}, la liste
-     * des origines autorisées doit être explicite (le joker {@code "*"} est interdit par les navigateurs).
-     * </p>
      *
      * @param allowedOrigins la liste des origines Front-End autorisées, séparées par des virgules
      * @return la source de configuration CORS {@link CorsConfigurationSource} appliquée à toutes les routes
@@ -129,14 +127,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Définit la chaîne de filtres de sécurité HTTP de l'application :
-     * <ul>
-     *   <li>désactivation des formulaires HTML natifs et de HTTP Basic au profit d'une API REST JSON ;</li>
-     *   <li>retour systématique de réponses JSON propres sur les erreurs {@code 401} et {@code 403} ;</li>
-     *   <li>ouverture publique des routes d'authentification, de documentation OpenAPI et de lecture encyclopédique ;</li>
-     *   <li>gestion d'état par session HTTP ({@link SessionCreationPolicy#IF_REQUIRED}) ;</li>
-     *   <li>invalidation de la {@code HttpSession} serveur et effacement du cookie {@code JSESSIONID} sur {@code /req/deconnexion}.</li>
-     * </ul>
+     * Définit la chaîne de filtres de sécurité HTTP de l'application.
      *
      * @param http                   le constructeur de sécurité HTTP fourni par Spring Security
      * @param authenticationProvider le fournisseur d'authentification DAO relié à MariaDB
@@ -150,6 +141,8 @@ public class SecurityConfig {
         return http
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
+                .headers(headers -> headers
+                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin))
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .authenticationProvider(authenticationProvider)
@@ -181,9 +174,8 @@ public class SecurityConfig {
                             "/uploads/**",
                             "/css/**",
                             "/js/**",
-                            "/api/**",
                             "/images/**").permitAll();
-                    auth.requestMatchers(HttpMethod.GET, "/encyclopedie/**").permitAll();
+                    auth.requestMatchers(HttpMethod.GET, "/api/encyclopedie/**", "/encyclopedie/**").permitAll();
                     auth.requestMatchers("/api/admin/**").hasRole("ADMIN");
                     auth.anyRequest().authenticated();
                 })
