@@ -181,6 +181,7 @@ public class SecurityConfig {
                             "/uploads/**",
                             "/css/**",
                             "/js/**",
+                            "/api/**",
                             "/images/**").permitAll();
                     auth.requestMatchers(HttpMethod.GET, "/encyclopedie/**").permitAll();
                     auth.requestMatchers("/api/admin/**").hasRole("ADMIN");

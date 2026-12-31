@@ -31,7 +31,7 @@ import org.slf4j.Logger;
  * des fiches de l'encyclopédie aéronautique.
  */
 @RestController
-@RequestMapping("/encyclopedie")
+@RequestMapping("/api/encyclopedie")
 public class FicheController {
 
     private static final Logger LOG = LoggerFactory.getLogger(FicheController.class);
@@ -78,7 +78,7 @@ public class FicheController {
         Fiche fiche = ficheOpt.get();
         if (!fiche.estPublique() && !estAuteur(fiche, authentication)) {
             LOG.warn("Tentative d'accès à une donnée privée !");
-            return ResponseEntity.status(HttpStatus.FORBIDDEN) .body(Map.of("message", "Cette fiche est privée."));
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("message", "Cette fiche est privée."));
         }
 
         return ResponseEntity.ok(fiche);

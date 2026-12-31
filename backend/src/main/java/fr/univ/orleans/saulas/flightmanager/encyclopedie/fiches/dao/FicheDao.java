@@ -25,4 +25,11 @@ public interface FicheDao extends JpaRepository<Fiche, Long> {
      * @return la liste des fiches associées à cet auteur
      */
     List<Fiche> findByAuteurId(Long id);
+
+    /**
+     * Recherche une fiche par son titre
+     * @param titre le titre de la fiche
+     * @return une liste de fiche correspondant au titre donné
+     */
+    List<Fiche> findByTitre(String titre);
 }
